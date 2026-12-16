@@ -32,6 +32,10 @@ import { ShareDialog } from "@/components/dialogs/ShareDialog";
 
 interface EditorToolbarProps {
   source: string;
+  /** Documento m4: o pic expandido (o que o PNG/PDF da API e o `.pic`
+   *  recebem; a API não tem m4). `null` enquanto não há expansão boa. Ausente
+   *  = documento pic comum. */
+  expandedPic?: string | null;
   svg: string;
   circuits: boolean;
   texlabels: boolean;
@@ -52,6 +56,7 @@ interface EditorToolbarProps {
 /** Ações da topbar na página do editor: salvar, exportar, layout, compartilhar. */
 export function EditorToolbar({
   source,
+  expandedPic,
   svg,
   circuits,
   texlabels,
@@ -67,6 +72,9 @@ export function EditorToolbar({
   const toast = useToast();
   const { t } = useI18n();
   const renderOpts = { circuits, texlabels, googleFont };
+  const m4 = expandedPic !== undefined;
+  /** o que a API renderiza: o pic (num documento m4, o expandido) */
+  const renderSource = m4 ? expandedPic : source;
 
   return (
     <>
@@ -95,15 +103,35 @@ export function EditorToolbar({
         </Tip>
         <DropdownContent>
           <DropdownLabel>{t("toolbar.download")}</DropdownLabel>
-          <DropdownItem onSelect={() => downloadPic(source, exportName)} data-testid="export-pic">
-            <FileText size={15} /> {t("toolbar.sourcePic")}
-          </DropdownItem>
+          {m4 ? (
+            <>
+              <DropdownItem
+                onSelect={() => downloadPic(source, exportName, "m4")}
+                data-testid="export-m4"
+              >
+                <FileText size={15} /> {t("toolbar.sourceM4")}
+              </DropdownItem>
+              <DropdownItem
+                disabled={renderSource === null}
+                onSelect={() => renderSource !== null && downloadPic(renderSource, exportName)}
+                data-testid="export-pic"
+              >
+                <FileText size={15} /> {t("toolbar.expandedPic")}
+              </DropdownItem>
+            </>
+          ) : (
+            <DropdownItem onSelect={() => downloadPic(source, exportName)} data-testid="export-pic">
+              <FileText size={15} /> {t("toolbar.sourcePic")}
+            </DropdownItem>
+          )}
           <DropdownItem onSelect={() => downloadSvg(svg, exportName)} data-testid="export-svg">
             <FileCode2 size={15} /> {t("toolbar.vectorSvg")}
           </DropdownItem>
           <DropdownItem
+            disabled={renderSource === null}
             onSelect={() =>
-              downloadPng(source, svg, exportName, renderOpts).catch(() =>
+              renderSource !== null &&
+              downloadPng(renderSource, svg, exportName, renderOpts).catch(() =>
                 toast(t("toast.pngError"), "error"),
               )
             }
@@ -112,8 +140,10 @@ export function EditorToolbar({
           </DropdownItem>
           <DropdownItem
             data-testid="export-pdf"
+            disabled={renderSource === null}
             onSelect={() =>
-              downloadPdf(source, exportName, renderOpts).catch(() =>
+              renderSource !== null &&
+              downloadPdf(renderSource, exportName, renderOpts).catch(() =>
                 toast(t("toast.pdfError"), "error"),
               )
             }

@@ -12,8 +12,8 @@ export function downloadBlob(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function downloadPic(source: string, name = "diagrama"): void {
-  downloadBlob(new Blob([source], { type: "text/plain;charset=utf-8" }), `${name}.pic`);
+export function downloadPic(source: string, name = "diagrama", ext: "pic" | "m4" = "pic"): void {
+  downloadBlob(new Blob([source], { type: "text/plain;charset=utf-8" }), `${name}.${ext}`);
 }
 
 export function downloadSvg(svg: string, name = "diagrama"): void {

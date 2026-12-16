@@ -1,0 +1,21 @@
+Circuit_macros 10.8, copyright (c) 2025 J. D. Aplevich.
+
+The files in this directory are an UNMODIFIED, PARTIAL copy of the
+Circuit_macros 10.8 distribution, taken from TeX Live 2025: the m4 macro
+libraries used to produce SVG through dpic-compatible pic (svg.m4,
+libgen.m4, libcct.m4, liblog.m4, lib3D.m4, libSLD.m4, darrow.m4), the pic
+library dpictools.pic, and the distribution's own Copying, Licence.txt,
+README and CHANGES. No file has been altered. The other back ends
+(pgf.m4, pstricks.m4, ...), the manual, the examples and the Makefile of
+the distribution are NOT included here.
+
+Circuit_macros is distributed under the LaTeX Project Public Licence,
+version 1.3c or later (see Licence.txt and Copying in this directory).
+The complete, original distribution is at
+    https://ctan.org/pkg/circuit-macros
+
+rpic Studio serves these files so that the m4 processor running in the
+browser (rm4) can expand Circuit_macros sources. rpic and rm4 are separate
+works under their own licences and are not part of Circuit_macros.
+
+manifest.json lists every file with its size and SHA-256.

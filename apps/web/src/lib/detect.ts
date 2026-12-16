@@ -133,3 +133,22 @@ const GEO_MARK =
 export function detectGeo(source: string): boolean {
   return GEO_MARK.test(stripStringsAndComments(source));
 }
+
+// Fonte m4 (Circuit_macros): o texto passa pelo m4 (rm4, num worker) antes
+// do pic. Marcador explícito na 1ª linha — `# rpic: m4` liga, `# rpic: pic`
+// desliga (`#` é comentário no m4 E no pic) — senão um inicializador do
+// Circuit_macros no início de uma linha. Sem parênteses obrigatórios
+// (`cct_init` basta); `cct_init = 2` e `define cct_init {…}` são pic comum.
+const M4_MARK = /^[ \t]*#[ \t]*rpic:[ \t]*(m4|pic)\b/;
+const M4_INIT = /^[ \t]*(?:cct|gen|log|darrow|threeD|sfg)_init\b(?![ \t]*:?=)/m;
+
+/** Marcador de 1ª linha que LIGA o modo m4 (o botão "novo documento m4" o escreve). */
+export const M4_MARKER = "# rpic: m4";
+
+/** O documento é m4 (Circuit_macros)? */
+export function detectM4(source: string): boolean {
+  const first = source.slice(0, source.indexOf("\n") === -1 ? undefined : source.indexOf("\n"));
+  const mark = M4_MARK.exec(first);
+  if (mark) return mark[1] === "m4";
+  return M4_INIT.test(source);
+}

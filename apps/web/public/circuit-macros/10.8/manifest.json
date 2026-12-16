@@ -1,0 +1,85 @@
+{
+  "work": "Circuit_macros",
+  "version": "10.8",
+  "licence": "LPPL-1.3c",
+  "source": "https://ctan.org/pkg/circuit-macros",
+  "m4": [
+    "darrow.m4",
+    "lib3D.m4",
+    "libSLD.m4",
+    "libcct.m4",
+    "libgen.m4",
+    "liblog.m4",
+    "svg.m4"
+  ],
+  "pic": [
+    "dpictools.pic"
+  ],
+  "files": [
+    {
+      "name": "CHANGES",
+      "size": 15163,
+      "sha256": "3892fcfaec5547fa78fbeee7196a2fdd309da424c70306e411c0faa689cc4086"
+    },
+    {
+      "name": "Copying",
+      "size": 462,
+      "sha256": "5d3481199425dbf2e6759ed644a1f70d8aa2e3e0c171bc2df5b33554e5ae5723"
+    },
+    {
+      "name": "Licence.txt",
+      "size": 19176,
+      "sha256": "0ab66290e4fbab0c19363eb453b4fa78747c67d05a89264a5d3c70d3cdcf7bbd"
+    },
+    {
+      "name": "NOTICE.txt",
+      "size": 1086,
+      "sha256": "fec121ac7373e3d1a2be0fc7f04050b41b0a3312b06a405d9b81f997586bde5b"
+    },
+    {
+      "name": "README",
+      "size": 16324,
+      "sha256": "e43bc80dfc054753164f725cb14c6bdbe1c1249560faf6002b064438621a8d80"
+    },
+    {
+      "name": "darrow.m4",
+      "size": 20011,
+      "sha256": "b673658d202756bb0628a6b4d23c363ccc067023e04427303e28d42e3e06c41d"
+    },
+    {
+      "name": "dpictools.pic",
+      "size": 24310,
+      "sha256": "acacab16db8eb375d50431e1840486e2bf986ce892bea5f41250d8ecb22cb520"
+    },
+    {
+      "name": "lib3D.m4",
+      "size": 13316,
+      "sha256": "071b80849499569847e6ef3bfcf56838512abedbc49bed38df7439eb172924e6"
+    },
+    {
+      "name": "libSLD.m4",
+      "size": 32773,
+      "sha256": "3529ef694601de7578018c3ec0104a8e80884d5e1a2832b77af48c2777b0a651"
+    },
+    {
+      "name": "libcct.m4",
+      "size": 195171,
+      "sha256": "f16560d8ccddc9de7ba17eb350e7899656589be582c2a1e7d620120a3cd73670"
+    },
+    {
+      "name": "libgen.m4",
+      "size": 102329,
+      "sha256": "2dcb04817e5bbe32f60f731568248651f7214307be4d9ad7326473e0b6315e63"
+    },
+    {
+      "name": "liblog.m4",
+      "size": 50972,
+      "sha256": "6beda9b7ac36c67efe80b9f859783a49df87061891b61fb952ca4651fc606cad"
+    },
+    {
+      "name": "svg.m4",
+      "size": 12177,
+      "sha256": "8db8f5458876b51bf79dcdc2b2a88d362e0acfb61cc523d37575091774ecaa15"
+    }
+  ]
+}
