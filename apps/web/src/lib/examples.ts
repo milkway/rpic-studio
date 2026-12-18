@@ -818,6 +818,41 @@ spice_cards(\`.tran 20u 5m
 .PE`,
   },
   {
+    id: "m4-sim-scr",
+    title: { en: "Thyristor that latches (m4, subcircuit)", pt: "Tiristor que trava (m4, subcircuito)" },
+    description: {
+      en: "A Circuit_macros thyristor as a subcircuit of dune's libspice.sub: the gate pulse fires it and it stays on. The Simulate tab runs it.",
+      pt: "Um tiristor do Circuit_macros como subcircuito do libspice.sub do dune: o pulso no gate o dispara e ele continua ligado. A aba Simular o executa.",
+    },
+    tags: ["circuits", "macros", "simulate"],
+    circuits: false,
+    source: `.PS
+# An element SPICE has no device for is a subcircuit. spice_sub takes the
+# element and the terminals it names, in the order of the .subckt line
+# (anode, cathode, gate); libspice.sub, from dune, has the body.
+cct_init
+include(libspice.m4)
+spice = 1
+elen = 0.75
+spice_rev(V1, DC 10, \`source(up_ elen); llabel(-,vs,+)')
+spice_elem(R1, 100, \`resistor(right_ elen); llabel(,R1,)')
+A: Here
+spice_sub(X1, sp_scr, \`thyristor(down_ elen)', A, K, G) with .P1 at A
+line from X1.P2 to (X1.P2.x, V1.N.y) then to V1.N
+spice_ground
+line from X1.P3 right_ elen/4
+Gate: Here
+spice_elem(R2, 1k, \`resistor(right_ elen); llabel(,R2,)')
+drop = Here.y - V1.N.y
+spice_elem(V2, \`PULSE(0 5 1m 1u 1u 1m 1)', \`source(down_ drop); llabel(+,vg,-)')
+spice_ground
+spice_cards(\`.include libspice.sub
+.tran 10u 4m
+.measure tran before FIND v(A) AT=0.5m
+.measure tran after FIND v(A) AT=3.5m')
+.PE`,
+  },
+  {
     id: "geo-callout",
     title: { en: "Map: callout", pt: "Mapa: chamada" },
     description: {

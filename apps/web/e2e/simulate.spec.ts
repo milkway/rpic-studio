@@ -906,3 +906,17 @@ test("figura em m4 (Circuit_macros + libspice.m4) simula, e o slider escreve no 
   await expect(page.getByTestId("sim-netlist-code")).toContainText(`R1 n1 Out ${value}`);
   await page.screenshot({ path: info.outputPath("simulate-m4-writeback.png") });
 });
+
+// Um elemento sem dispositivo SPICE (tiristor) como subcircuito do
+// libspice.sub do dune: nenhum arquivo é entregue, o dune acha o seu.
+const M4_SCR = examples.find((e) => e.id === "m4-sim-scr")!.source;
+
+test("tiristor do Circuit_macros simula como subcircuito do libspice.sub", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWith(page, M4_SCR, "light", "spice_sub(X1");
+  await runRC(page);
+  await expect(page.getByTestId("sim-netlist-code")).toContainText("X1 A 0 Gate sp_scr");
+  await expect(page.getByTestId("sim-trace-0")).toHaveAttribute("d", /^M/);
+  await expect(page.getByTestId("sim-figure").locator("svg")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("simulate-m4-scr.png") });
+});

@@ -106,6 +106,24 @@ describe("o exemplo m4 simulável", () => {
   });
 });
 
+describe("um elemento sem dispositivo SPICE é um subcircuito do libspice.sub", () => {
+  const scr = examples.find((e) => e.id === "m4-sim-scr")!.source;
+
+  it("o tiristor leva os terminais na ordem do .subckt e o arquivo vem do dune", async () => {
+    const pic = api.extractPic!(scr);
+    expect(pic.diagnostics).toEqual([]);
+    expect(pic.netlist).toContain("X1 A 0 Gate sp_scr\n");
+    expect(pic.netlist).toContain(".include libspice.sub\n");
+    // nenhum arquivo é entregue: o dune acha o seu libspice.sub
+    const res = await new SimHost(api).handle(request(scr));
+    if (res.type !== "ok") throw new Error(JSON.stringify(res.error));
+    expect(res.run.diagnostics).toEqual([]);
+    const at = (name: string) => res.run.measurements.find((x) => x.name === name)!.value!;
+    expect(at("before")).toBeCloseTo(10, 3); // bloqueia
+    expect(at("after")).toBeLessThan(1); // disparou no pulso e continua ligado
+  });
+});
+
 describe("falhas do m4 na simulação", () => {
   it("um erro do m4 vira erro da figura, com a linha do documento", () => {
     const bad = ".PS\ncct_init\nspice = 1\ninclude(nothere.m4)\n.PE\n";
