@@ -35,6 +35,24 @@ template [peabiru](../peabiru).
   preenchimento não conta) abre um popup com o `title` e `tipo · id`. O build geo do wasm (~690 KB) roda num Web Worker e o MapLibre é import
   dinâmico — quem não abre fonte geo não baixa nenhum dos dois. Exemplos no grupo "Mapas".
 
+## Filosofia
+
+O Studio segue a maneira Unix de fazer software, como Brian Kernighan a conta em
+*UNIX: A History and a Memoir*:
+
+- **O documento é o texto.** Um desenho é a sua fonte pic e nada mais; não há arquivo de
+  projeto. O `.pic` baixado, ou o link compartilhado, é o desenho inteiro.
+- **O Studio não desenha nada.** A imagem vem do mesmo motor rpic da linha de comando,
+  compilado para WebAssembly: o que aparece aqui é o que o rpic produz em qualquer lugar.
+- **Uma ferramenta para cada trabalho.** O [rm4](https://github.com/milkway/rm4) expande as
+  macros, o [rpic](https://rpic.dev) desenha, o [dune](https://github.com/milkway/dune) simula.
+  O Studio é o editor em volta deles.
+- **Nada prende você aqui.** A fonte roda sem mudança num terminal, e as exportações são
+  formatos abertos (SVG, PNG, PDF, GeoJSON).
+
+O texto completo está em [rpic.dev/docs/philosophy](https://rpic.dev/docs/philosophy/) e a
+mesma seção aparece na página **Ajuda** do Studio.
+
 ## Como citar
 
 O rpic studio está arquivado no Zenodo. O DOI de conceito

@@ -159,6 +159,52 @@ const pageIntro: Record<Locale, { title: string; body: [string, string, string] 
   },
 };
 
+// A filosofia que o projeto segue: a do Unix, como Kernighan a conta em
+// "UNIX: A History and a Memoir" (cap. 9), aplicada ao Studio.
+const philosophy: {
+  title: Localized;
+  intro: Localized;
+  items: [Localized, Localized][];
+  more: Localized;
+} = {
+  title: { en: "Philosophy", pt: "Filosofia" },
+  intro: {
+    en: "rpic and this Studio are built the Unix way, as Brian Kernighan tells it in UNIX: A History and a Memoir: one program for one job, output that another program can read, plain text as the format.",
+    pt: "O rpic e este Studio são feitos à maneira do Unix, como Brian Kernighan a conta em UNIX: A History and a Memoir: um programa para cada trabalho, saída que outro programa consegue ler, texto puro como formato.",
+  },
+  items: [
+    [
+      { en: "The document is the text", pt: "O documento é o texto" },
+      {
+        en: "A drawing is its pic source and nothing else. There is no project file: what you download as .pic, or send in a share link, is the whole drawing.",
+        pt: "Um desenho é a sua fonte pic e nada mais. Não há arquivo de projeto: o que você baixa como .pic, ou manda num link, é o desenho inteiro.",
+      },
+    ],
+    [
+      { en: "The Studio draws nothing", pt: "O Studio não desenha nada" },
+      {
+        en: "The picture comes from the same rpic engine as the command line, compiled to WebAssembly. What you see here is what rpic gives anywhere else.",
+        pt: "A imagem vem do mesmo motor rpic da linha de comando, compilado para WebAssembly. O que aparece aqui é o que o rpic produz em qualquer outro lugar.",
+      },
+    ],
+    [
+      { en: "One tool for each job", pt: "Uma ferramenta para cada trabalho" },
+      {
+        en: "rm4 expands the macros, rpic draws, dune simulates. The Studio is the editor around them and does none of their work.",
+        pt: "O rm4 expande as macros, o rpic desenha, o dune simula. O Studio é o editor em volta deles e não faz o trabalho de nenhum.",
+      },
+    ],
+    [
+      { en: "Nothing holds you here", pt: "Nada prende você aqui" },
+      {
+        en: "A source written in the Studio runs unchanged in a terminal, a script or a document, and the exports are open formats: SVG, PNG, PDF, GeoJSON.",
+        pt: "Uma fonte escrita no Studio roda sem mudança num terminal, num script ou num documento, e as exportações são formatos abertos: SVG, PNG, PDF, GeoJSON.",
+      },
+    ],
+  ],
+  more: { en: "The whole of it, and where rpic falls short: ", pt: "O texto completo, e onde o rpic fica aquém: " },
+};
+
 /** Referência rápida da linguagem, em uma página só. */
 export function HelpPage() {
   const { locale } = useI18n();
@@ -208,6 +254,36 @@ export function HelpPage() {
                 </div>
               </section>
             ))}
+
+            <section data-testid="help-philosophy">
+              <h2 className="font-display text-xl font-semibold text-(--color-text)">
+                {philosophy.title[locale]}
+              </h2>
+              <p className="mt-1 text-sm text-(--color-text-body)">{philosophy.intro[locale]}</p>
+              <div className="mt-3 overflow-hidden rounded-(--radius-md) border border-(--color-border)">
+                {philosophy.items.map(([name, text]) => (
+                  <div
+                    key={name.en}
+                    className="grid grid-cols-1 gap-1 border-b border-(--color-border) bg-(--color-surface) px-4 py-2.5 last:border-b-0 sm:grid-cols-[minmax(0,30%)_1fr] sm:gap-4"
+                  >
+                    <span className="text-sm font-medium text-(--color-text)">{name[locale]}</span>
+                    <span className="text-sm text-(--color-text-body)">{text[locale]}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-sm text-(--color-text-body)">
+                {philosophy.more[locale]}
+                <a
+                  href="https://rpic.dev/docs/philosophy/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-(--color-accent) underline underline-offset-2"
+                >
+                  rpic.dev/docs/philosophy
+                </a>
+                .
+              </p>
+            </section>
           </div>
         </div>
       </div>
