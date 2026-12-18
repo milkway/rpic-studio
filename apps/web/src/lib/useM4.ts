@@ -36,6 +36,9 @@ export function useM4(source: string, enabled: boolean, client?: M4Client): M4St
       setState(IDLE);
       return;
     }
+    // ao ENTRAR no modo m4 o debounce ainda guarda o texto anterior (pic
+    // comum) por um instante: só expande o que é o fonte corrente
+    if (debounced !== source) return;
     if (answeredRef.current === debounced) return;
     let live = true;
     setState((s) => ({ ...s, pending: true }));
@@ -60,7 +63,7 @@ export function useM4(source: string, enabled: boolean, client?: M4Client): M4St
     return () => {
       live = false;
     };
-  }, [debounced, enabled, client]);
+  }, [debounced, source, enabled, client]);
 
   return enabled ? state : IDLE;
 }

@@ -141,6 +141,8 @@ export function detectGeo(source: string): boolean {
 // (`cct_init` basta); `cct_init = 2` e `define cct_init {…}` são pic comum.
 const M4_MARK = /^[ \t]*#[ \t]*rpic:[ \t]*(m4|pic)\b/;
 const M4_INIT = /^[ \t]*(?:cct|gen|log|darrow|threeD|sfg)_init\b(?![ \t]*:?=)/m;
+// um documento pic que DEFINE uma macro com esse nome não é m4
+const PIC_DEFINES_INIT = /^[ \t]*define[ \t]+(?:cct|gen|log|darrow|threeD|sfg)_init\b/m;
 
 /** Marcador de 1ª linha que LIGA o modo m4 (o botão "novo documento m4" o escreve). */
 export const M4_MARKER = "# rpic: m4";
@@ -150,5 +152,5 @@ export function detectM4(source: string): boolean {
   const first = source.slice(0, source.indexOf("\n") === -1 ? undefined : source.indexOf("\n"));
   const mark = M4_MARK.exec(first);
   if (mark) return mark[1] === "m4";
-  return M4_INIT.test(source);
+  return !PIC_DEFINES_INIT.test(source) && M4_INIT.test(source);
 }

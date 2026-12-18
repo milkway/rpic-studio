@@ -1,0 +1,5 @@
+dpictools.pic is an unmodified file of Circuit_macros 10.8 by J. D. Aplevich,
+distributed under the LaTeX Project Public Licence, version 1.3c or later.
+The same file, with the distribution's Licence.txt, Copying and README, is
+served by the web app from apps/web/public/circuit-macros/10.8/. The whole
+distribution: https://ctan.org/pkg/circuit-macros

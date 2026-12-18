@@ -93,7 +93,6 @@ export function parseM4Diagnostics(stderr: string): M4Diag[] {
   return out;
 }
 
-const COPY = /(?:^|[;\n{])[ \t]*copy[ \t]+"/;
 
 export async function handleM4Request(req: M4Request, api: M4Api): Promise<M4Response> {
   const fail = (error: M4Failure): M4Err => ({ type: "error", id: req.id, error });
@@ -138,7 +137,9 @@ export async function handleM4Request(req: M4Request, api: M4Api): Promise<M4Res
     id: req.id,
     pic: run.output,
     warnings: diagnostics,
-    files: COPY.test(run.output) ? lib.pic : {},
+    // a biblioteca pic é pequena (dpictools.pic, 24 KiB): vai sempre, em
+    // vez de adivinhar por regex se o pic expandido tem um `copy`
+    files: lib.pic,
     ms: performance.now() - t0,
   };
 }

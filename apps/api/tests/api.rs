@@ -468,3 +468,38 @@ async fn valida_limites_de_titulo_e_fonte() {
         .unwrap();
     assert_eq!(res.status(), StatusCode::BAD_REQUEST);
 }
+
+/// O pic que um fonte do Circuit_macros expande pode copiar o
+/// `dpictools.pic`; a API não tem sistema de arquivos e leva a sua cópia.
+#[tokio::test]
+async fn render_serve_o_dpictools_do_circuit_macros() {
+    let app = build_router(test_state().await);
+    let res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/render?format=pdf")
+                .body(Body::from(
+                    ".PS\ncopy \"/any/dir/dpictools.pic\"\nbox\n.PE\n",
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let body = res.into_body().collect().await.unwrap().to_bytes();
+    assert!(body.starts_with(b"%PDF"));
+    // qualquer outro arquivo continua recusado
+    let res = app
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/render?format=svg")
+                .body(Body::from("copy \"/etc/passwd\"\nbox"))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_ne!(res.status(), StatusCode::OK);
+}

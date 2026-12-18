@@ -353,6 +353,7 @@ const en = {
   "toast.copyError": "Could not copy",
   "toast.pngError": "Could not generate the PNG",
   "toast.pdfError": "Could not generate the PDF (the render service is unavailable)",
+  "toast.pdfTooLarge": "The drawing is too large for the PDF service; export SVG or PNG instead",
 
   // meus diagramas
   "diagrams.title": "My diagrams",
@@ -821,6 +822,7 @@ const pt: Record<MessageKey, string> = {
   "toast.copyError": "Não foi possível copiar",
   "toast.pngError": "Não foi possível gerar o PNG",
   "toast.pdfError": "Não foi possível gerar o PDF (o serviço de render está indisponível)",
+  "toast.pdfTooLarge": "O desenho é grande demais para o serviço de PDF; exporte SVG ou PNG",
 
   "diagrams.title": "Meus diagramas",
   "diagrams.subtitle": "Salvos na sua conta — abra, renomeie ou gere um link público.",

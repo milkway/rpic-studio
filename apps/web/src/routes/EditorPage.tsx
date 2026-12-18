@@ -46,6 +46,7 @@ import { useI18n, type Locale } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { PREFS_EVENT, pushPrefsSoon } from "@/lib/prefs";
 import { detectCircuits, detectM4, detectTexLabels } from "@/lib/detect";
+import { exportedPic } from "@/lib/m4Export";
 import { useM4 } from "@/lib/useM4";
 import { afterExpansion, editorDiagnostics, m4FailureInfo, m4WarningInfo } from "@/lib/m4Diagnostics";
 import { CIRCUIT_MACROS_VERSION } from "@/lib/m4Library";
@@ -122,6 +123,13 @@ export function EditorPage() {
     hold: m4 && m4s.pic === null,
   });
   const m4Failure = m4 ? m4s.failure : null;
+  // O que SAI do editor num documento m4 (.pic, PNG, PDF): só a expansão do
+  // fonte corrente — a anterior fica no preview durante um erro, mas não pode
+  // ser baixada com o nome deste documento — e já como documento pic.
+  const exportPic = useMemo(
+    () => (m4s.pic !== null && m4s.picFor === doc.source ? exportedPic(m4s.pic) : null),
+    [m4s.pic, m4s.picFor, doc.source],
+  );
   const codeRef = useRef<CodePaneHandle>(null);
 
   // Carrega a Google Font do canvas (no-op para builtin) e as fontes por-objeto
@@ -177,6 +185,9 @@ export function EditorPage() {
   const mathReloadArmed = useRef(false);
   const sourceRef = useRef(doc.source);
   sourceRef.current = doc.source;
+  // os rótulos `$…$` de um documento m4 só existem no pic EXPANDIDO
+  const picSourceRef = useRef(picSource);
+  picSourceRef.current = picSource;
   useEffect(() => {
     if (!texlabels || mathActive() || mathReloadArmed.current) return;
     mathReloadArmed.current = true;
@@ -188,7 +199,7 @@ export function EditorPage() {
     toast(t("math.loadingMath"));
     const id = window.setTimeout(() => {
       // pode ter apagado o $…$ nesse meio-tempo — só recarrega se ainda faz sentido
-      if (!detectTexLabels(sourceRef.current) || mathActive()) return;
+      if (!detectTexLabels(picSourceRef.current) || mathActive()) return;
       saveDraft(sourceRef.current, detectCircuits(sourceRef.current));
       window.location.reload();
     }, 1200);
@@ -342,7 +353,7 @@ export function EditorPage() {
       actions={
         <EditorToolbar
           source={doc.source}
-          expandedPic={m4 ? m4s.pic : undefined}
+          expandedPic={m4 ? exportPic : undefined}
           svg={bakedSvg}
           circuits={circuits}
           texlabels={texlabels}

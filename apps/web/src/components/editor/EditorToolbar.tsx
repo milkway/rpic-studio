@@ -28,6 +28,7 @@ import {
   downloadPng,
   downloadSvg,
 } from "@/lib/exports";
+import { fitsRender } from "@/lib/m4Export";
 import { ShareDialog } from "@/components/dialogs/ShareDialog";
 
 interface EditorToolbarProps {
@@ -141,12 +142,17 @@ export function EditorToolbar({
           <DropdownItem
             data-testid="export-pdf"
             disabled={renderSource === null}
-            onSelect={() =>
-              renderSource !== null &&
+            onSelect={() => {
+              if (renderSource === null) return;
+              // o PDF só sai da API, e ela recusa corpos grandes (413)
+              if (!fitsRender(renderSource)) {
+                toast(t("toast.pdfTooLarge"), "error");
+                return;
+              }
               downloadPdf(renderSource, exportName, renderOpts).catch(() =>
                 toast(t("toast.pdfError"), "error"),
-              )
-            }
+              );
+            }}
           >
             <FileType2 size={15} /> {t("toolbar.filePdf")}
           </DropdownItem>

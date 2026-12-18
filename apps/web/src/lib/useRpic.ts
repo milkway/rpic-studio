@@ -72,7 +72,14 @@ export function useRpic(
   source: string,
   { circuits, texlabels, files, expanded = false, hold = false }: RpicOptions,
 ): RpicState {
-  const debounced = useDebouncedValue(source, expanded ? 0 : 200);
+  // Um pic já expandido (documento m4) chega junto com os `files` da mesma
+  // resposta: compila na hora, sem outro debounce — até um atraso zero
+  // deixaria um render com o texto anterior e os arquivos novos.
+  // (Atraso zero enquanto expandido: ao SAIR do modo m4, `typed` já é o
+  // último pic desenhado, e não um texto de 200 ms atrás — o vazio de antes
+  // da expansão apagaria o desenho.)
+  const typed = useDebouncedValue(source, expanded ? 0 : 200);
+  const debounced = expanded ? source : typed;
   const [state, setState] = useState<Omit<RpicState, "getPicMapping">>(INITIAL);
   const versionRef = useRef(0);
   const errorTimerRef = useRef<number | null>(null);

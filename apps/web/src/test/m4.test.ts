@@ -8,6 +8,7 @@ import { expand, ready as readyM4 } from "@strategicprojects/rm4";
 import { ready as readyRpic } from "@strategicprojects/rpic";
 import { compile } from "@/lib/rpic";
 import { detectCircuits, detectM4 } from "@/lib/detect";
+import { exportedPic, fitsRender } from "@/lib/m4Export";
 import { examples } from "@/lib/examples";
 import { CIRCUIT_MACROS_VERSION, loadM4Library } from "@/lib/m4Library";
 import { M4Client, type M4WorkerLike } from "@/lib/m4Client";
@@ -45,6 +46,7 @@ describe("detectM4", () => {
     expect(detectM4('box "cct_init"')).toBe(false);
     expect(detectM4("cct_init = 2\nbox wid cct_init")).toBe(false);
     expect(detectM4("define cct_init { box }\nx: cct_init")).toBe(false);
+    expect(detectM4("define cct_init { box }\ncct_init")).toBe(false);
     expect(detectM4("box; cct_init_x = 1")).toBe(false);
     // a biblioteca NATIVA de circuitos não é m4
     expect(detectM4('.PS\ncopy "circuits"\nresistor((0,0),(1,0))\n.PE')).toBe(false);
@@ -109,9 +111,28 @@ describe("m4 → pic (rm4 real + Circuit_macros)", () => {
     expect(compile(res.pic, { files: res.files }).svg).toContain("<svg");
     // sem os arquivos, o wasm recusa o copy
     expect(() => compile(res.pic)).toThrow(/include policy/);
-    // quem não copia nada não carrega arquivo nenhum
+    // a biblioteca pic vai sempre: um `copy` dentro de um bloco também acha
     const plain = await run("define(`b', `box')b\n");
-    expect(plain.type === "ok" && plain.files).toEqual({});
+    expect(plain.type === "ok" && Object.keys(plain.files)).toEqual(["dpictools.pic"]);
+    const inBlock = await run('[copy "dpictools.pic"; box]\n');
+    if (inBlock.type !== "ok") throw new Error(JSON.stringify(inBlock.error));
+    expect(compile(inBlock.pic, { files: inBlock.files }).svg).toContain("<svg");
+  });
+
+  it("o pic exportado é um documento pic, e a API tem o mesmo dpictools.pic", async () => {
+    const res = await run("# rpic: m4\n.PS\ngen_init\nNeedDpicTools\nbox\n.PE\n");
+    if (res.type !== "ok") throw new Error(JSON.stringify(res.error));
+    const out = exportedPic(res.pic);
+    expect(compile(out, { files: res.files }).svg).toBe(compile(res.pic, { files: res.files }).svg);
+    // colado de volta no Studio, é pic: não passa pelo m4 outra vez
+    expect(out.startsWith("# rpic: pic")).toBe(true);
+    expect(detectM4(out)).toBe(false);
+    expect(detectM4(res.pic)).toBe(true);
+    // o PDF sai da API, que compila com a SUA cópia do arquivo
+    const api = readFileSync(DIR + "../../../../api/src/assets/dpictools.pic", "utf8");
+    expect(api).toBe(res.files["dpictools.pic"]);
+    expect(fitsRender("box")).toBe(true);
+    expect(fitsRender("é".repeat(130 * 1024))).toBe(false); // 260 KiB em UTF-8
   });
 
   it("erro do m4: mensagem e linha do fonte do usuário", async () => {
