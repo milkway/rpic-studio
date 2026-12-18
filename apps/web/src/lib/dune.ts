@@ -18,6 +18,7 @@ import type {
   OverlayMap,
   PicExtraction,
   PicSimOptions,
+  RenderOptions,
   SimError,
   SimOptions,
   TypedPicRun,
@@ -85,8 +86,8 @@ export function extractPic(source: string, opts?: ExtractOptions): PicExtraction
  *  `elements[].shapes`/`nets[].shapes` qualquer que seja o rpic do Studio
  *  (aceita as linhas `.tran`/`.ac`…, que o rpic 0.11 do Studio rejeita).
  *  Lança `SimError` kind `pic` (um diagnóstico `compile`) se o rpic rejeitar. */
-export function renderPic(source: string): string {
-  return dune.renderPic(source);
+export function renderPic(source: string, opts?: RenderOptions): string {
+  return dune.renderPic(source, opts);
 }
 
 /** Execução/plot com colunas tipadas — o que o painel consome. */
@@ -103,6 +104,7 @@ export type {
   OverlayPin,
   PicExtraction,
   PicSimOptions,
+  RenderOptions,
   SimDiagnostic,
   SimError,
   SimOptions,

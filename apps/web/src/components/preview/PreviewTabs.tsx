@@ -53,6 +53,14 @@ interface PreviewTabsProps {
   onSourceChange?: (s: string) => void;
   /** Escrita de volta do Simular: UMA edição desfazível no editor. */
   onSourceEdit?: (edit: SourceEdit, base: string) => boolean;
+  /** O que a aba Simular lê, quando não é `source`: num documento m4,
+   *  `source` é o pic EXPANDIDO (o que o preview desenha) e o simulador
+   *  recebe o texto do usuário — ele mesmo expande, e devolve posições do
+   *  documento (lib/simM4.ts). */
+  simSource?: string;
+  /** Pulo para a linha a partir do Simular, quando o do preview está
+   *  desligado (documento m4: as linhas do preview são do pic expandido). */
+  onSimJumpToLine?: (line: number, col?: number) => void;
   /** `animate scroll` no fonte — o PreviewPane troca autoplay por scrubber. */
   scroll?: boolean;
   /** Alvos da diretiva `draggable` (0.10.0) — o PreviewPane liga o Draggable. */
@@ -230,10 +238,10 @@ export function PreviewTabs({
         {simVisited && (
           <div className={cn("h-full min-h-0", tab !== "simulate" && "hidden")}>
             <SimulatePanel
-              source={source}
+              source={props.simSource ?? source}
               active={tab === "simulate"}
               tabs={tab === "simulate" ? tabsList : null}
-              onJumpToLine={props.onJumpToLine}
+              onJumpToLine={props.onSimJumpToLine ?? props.onJumpToLine}
               onSourceEdit={props.onSourceEdit}
             />
           </div>

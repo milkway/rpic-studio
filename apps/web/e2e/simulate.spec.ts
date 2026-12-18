@@ -6,6 +6,7 @@ import {
   RANDOM_FIGURE,
   RLC_FIGURE,
 } from "../src/test/fixtures-sim";
+import { examples } from "../src/lib/examples";
 
 // Figura RC do corpus do dune (corpus/pic/rc.pic).
 const RC = `.PS
@@ -700,7 +701,7 @@ test("terminais: figura pino a pino sonda a rede no pino; corpo abre o slider (#
 });
 
 // Os cinco exemplos `simulate` do menu: cada um abre na aba Simular e roda.
-for (const name of [/RC.*simul/i, /RLC.*simul/i, /(rectifier|retificador).*simul/i, /BJT.*simul/i, /CMOS.*simul/i]) {
+for (const name of [/RC.*\(simul/i, /RLC.*simul/i, /(rectifier|retificador).*simul/i, /BJT.*simul/i, /CMOS.*simul/i]) {
   test(`exemplo do menu ${name} abre na aba Simular e simula`, async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => localStorage.clear());
@@ -866,4 +867,42 @@ test("celular: o controle de semente e a tabela de Fourier cabem na tela", async
     expect(box.x + box.width).toBeLessThanOrEqual(390);
     await page.screenshot({ path: info.outputPath(`simulate-${id}-mobile.png`) });
   }
+});
+
+// Figura do Circuit_macros (m4) com o libspice.m4 do dune: o worker da
+// simulação expande com o rm4 antes do dune (dune issue 25).
+const M4_RC = examples.find((e) => e.id === "m4-sim-rc")!.source;
+
+test("figura em m4 (Circuit_macros + libspice.m4) simula, e o slider escreve no fonte m4", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWith(page, M4_RC, "light", "spice_elem(R1");
+  await runRC(page);
+  await expect(page.getByTestId("sim-netlist-code")).toContainText("R1 n1 Out 1k");
+  await expect(page.getByTestId("sim-trace-0")).toHaveAttribute("d", /^M/);
+  await expect(page.getByTestId("sim-figure").locator("svg")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("simulate-m4.png") });
+
+  // o valor está num argumento de macro m4: o slider o acha e o reescreve
+  const r1 = await elementPoint(page, "R1");
+  await page.mouse.click(r1.x, r1.y);
+  const input = page.getByTestId("sim-slider-input");
+  await expect(input).toHaveValue("1k");
+  const before = await traceDs(page);
+  const range = page.getByTestId("sim-slider-range");
+  const rb = (await range.boundingBox())!;
+  await page.mouse.move(rb.x + rb.width / 2, rb.y + rb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(rb.x + rb.width * 0.8, rb.y + rb.height / 2, { steps: 8 });
+  await expect.poll(() => traceDs(page)).not.toBe(before);
+  await page.mouse.up();
+  const value = await input.inputValue();
+  expect(value).not.toBe("1k");
+  await expect
+    .poll(() => editorLine(page, "spice_elem(R1"))
+    .toBe(`spice_elem(R1, ${value}, \`resistor(right_ elen*1.5); llabel(,R,)')`);
+  await expect(page.getByTestId("sim-writeback")).toHaveAttribute("data-ok", "1");
+  await expect(page.getByTestId("sim-netlist-code")).toContainText(`R1 n1 Out ${value}`);
+  await page.screenshot({ path: info.outputPath("simulate-m4-writeback.png") });
 });

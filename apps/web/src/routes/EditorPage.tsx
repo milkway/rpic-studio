@@ -71,7 +71,6 @@ function initialDoc(locale: Locale): DocState & { fromHash: boolean } {
 const NO_OBJECTS: ObjectGeometry[] = [];
 const noPicMap = () => null;
 const noSourceChange = () => {};
-const noSourceEdit = () => false;
 
 /** Página principal: editor nanquim à esquerda, papel técnico à direita.
  *  Em `/` edita o rascunho local; em `/e/:id` edita um diagrama salvo. */
@@ -526,6 +525,8 @@ export function EditorPage() {
           <PreviewTabs
             svg={bakedSvg}
             source={m4 ? picSource : doc.source}
+            simSource={m4 ? doc.source : undefined}
+            onSimJumpToLine={(line, col) => codeRef.current?.focusAt(line, col ?? 1)}
             circuits={circuits}
             texlabels={texlabels}
             docEpoch={docEpoch}
@@ -541,7 +542,9 @@ export function EditorPage() {
               if (!m4) codeRef.current?.focusAt(line, col ?? 1);
             }}
             onSourceChange={m4 ? noSourceChange : setSource}
-            onSourceEdit={m4 ? noSourceEdit : editSource}
+            // só o Simular escreve por aqui, e as posições dele são as do
+            // documento também num fonte m4 (o dune lê as marcas de linha)
+            onSourceEdit={editSource}
             scroll={rpic.scroll}
             interactions={rpic.interactions}
             getPicMap={m4 ? noPicMap : rpic.getPicMapping}
