@@ -6,7 +6,7 @@ import { ready } from "@strategicprojects/rpic";
 import { compile, errorPosition } from "@/lib/rpic";
 import { sanitizeSvg } from "@/lib/sanitize";
 import { examples } from "@/lib/examples";
-import { detectSpice } from "@/lib/detect";
+import { detectM4, detectSpice } from "@/lib/detect";
 import { compileFigure } from "@/lib/dunePrelude";
 import prelude from "virtual:dune-prelude";
 
@@ -27,6 +27,8 @@ describe("compilador rpic (WASM real)", () => {
 
   it("todos os exemplos embarcados compilam", () => {
     for (const ex of examples) {
+      // fonte m4: passa pelo m4 antes (test/m4.test.ts compila esses)
+      if (detectM4(ex.source)) continue;
       // fonte `spice = 1`: com o prelude do dune, como o preview e a miniatura
       const out = compileFigure(
         ex.source,

@@ -7,7 +7,8 @@ import { compileFigure, loadDunePrelude } from "@/lib/dunePrelude";
 import { sanitizeSvg } from "@/lib/sanitize";
 import { bakeAppearance, ensureFontLoaded } from "@/lib/appearance";
 import { loadCanvasSettings } from "@/lib/storage";
-import { detectSpice, detectTexLabels } from "@/lib/detect";
+import { detectM4, detectSpice, detectTexLabels } from "@/lib/detect";
+import { sharedM4Client } from "@/lib/m4Client";
 import { useI18n } from "@/lib/i18n";
 
 interface RpicThumbProps {
@@ -42,11 +43,25 @@ export function RpicThumb({ source, circuits, className, replayable }: RpicThumb
   useEffect(() => {
     let cancelled = false;
     // fonte `spice = 1`: com o prelude do dune, como o preview (issue #17)
-    Promise.all([ensureRpic(), detectSpice(source) ? loadDunePreludeOrNull() : null])
-      .then(([, prelude]) => {
+    // fonte m4 (Circuit_macros): expande no worker e compila o pic expandido
+    const m4 = detectM4(source);
+    Promise.all([
+      ensureRpic(),
+      !m4 && detectSpice(source) ? loadDunePreludeOrNull() : null,
+      m4 ? sharedM4Client().run(source) : null,
+    ])
+      .then(([, prelude, expansion]) => {
         if (cancelled) return;
         try {
-          const out = compileFigure(source, { circuits, texlabels: detectTexLabels(source) }, prelude);
+          if (expansion && expansion.type !== "ok") throw new Error(expansion.error.message);
+          const pic = expansion ? expansion.pic : source;
+          const out = compileFigure(
+            pic,
+            expansion
+              ? { circuits: false, texlabels: detectTexLabels(pic), files: expansion.files }
+              : { circuits, texlabels: detectTexLabels(source) },
+            prelude,
+          );
           const font = loadCanvasSettings().fontFamily;
           void ensureFontLoaded(font);
           setBundle({

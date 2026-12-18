@@ -38,6 +38,14 @@ export interface RpicState {
 export interface RpicOptions {
   circuits: boolean;
   texlabels: boolean;
+  /** Arquivos em memória para o `copy` (rpic ≥ 0.20): o `dpictools.pic` de um
+   *  fonte m4 expandido. */
+  files?: Record<string, string>;
+  /** Fonte já expandido pelo m4 (lib/useM4.ts): chega com o debounce feito,
+   *  não é `spice = 1` do dune e as posições não são as do editor. */
+  expanded?: boolean;
+  /** Não compila enquanto true (a 1ª expansão do m4 ainda não chegou). */
+  hold?: boolean;
 }
 
 const INITIAL: Omit<RpicState, "getPicMapping"> = {
@@ -60,8 +68,18 @@ const INITIAL: Omit<RpicState, "getPicMapping"> = {
 const ERROR_GRACE_MS = 600;
 
 /** Compila `source` ao vivo (debounce), preservando o último SVG bom em erro. */
-export function useRpic(source: string, { circuits, texlabels }: RpicOptions): RpicState {
-  const debounced = useDebouncedValue(source, 200);
+export function useRpic(
+  source: string,
+  { circuits, texlabels, files, expanded = false, hold = false }: RpicOptions,
+): RpicState {
+  // Um pic já expandido (documento m4) chega junto com os `files` da mesma
+  // resposta: compila na hora, sem outro debounce — até um atraso zero
+  // deixaria um render com o texto anterior e os arquivos novos.
+  // (Atraso zero enquanto expandido: ao SAIR do modo m4, `typed` já é o
+  // último pic desenhado, e não um texto de 200 ms atrás — o vazio de antes
+  // da expansão apagaria o desenho.)
+  const typed = useDebouncedValue(source, expanded ? 0 : 200);
+  const debounced = expanded ? source : typed;
   const [state, setState] = useState<Omit<RpicState, "getPicMapping">>(INITIAL);
   const versionRef = useRef(0);
   const errorTimerRef = useRef<number | null>(null);
@@ -117,7 +135,7 @@ export function useRpic(source: string, { circuits, texlabels }: RpicOptions): R
   // Se a carga FALHA, o fonte daquele momento cai no `compile` puro (o usuário vê
   // o erro real do rpic, nunca um editor morto) e a próxima edição tenta de novo
   // (`loadDunePrelude` não guarda a rejeição).
-  const spice = useMemo(() => detectSpice(debounced), [debounced]);
+  const spice = useMemo(() => !expanded && detectSpice(debounced), [debounced, expanded]);
   const [preludeReady, setPreludeReady] = useState(() => dunePreludeLoaded() !== null);
   const [preludeFailedFor, setPreludeFailedFor] = useState<string | null>(null);
   const { t } = useI18n();
@@ -146,14 +164,18 @@ export function useRpic(source: string, { circuits, texlabels }: RpicOptions): R
   }, [spice, preludeReady, preludeFailedFor, debounced]);
 
   useEffect(() => {
-    if (state.loading) return;
+    if (state.loading || hold) return;
     const prelude = spice ? dunePreludeLoaded() : null;
     // espera o prelude (efeito acima) — salvo se a carga falhou p/ ESTE fonte:
     // aí compila sem ele (fallback)
     if (spice && prelude === null && preludeFailedFor !== debounced) return;
     try {
       const t0 = performance.now();
-      const bundle = compileFigure(debounced, { circuits, texlabels }, prelude);
+      const bundle = compileFigure(
+        debounced,
+        files && Object.keys(files).length ? { circuits, texlabels, files } : { circuits, texlabels },
+        prelude,
+      );
       const compileMs = performance.now() - t0;
       versionRef.current += 1;
       if (errorTimerRef.current !== null) {
@@ -196,7 +218,7 @@ export function useRpic(source: string, { circuits, texlabels }: RpicOptions): R
         errorTimerRef.current = null;
       }
     };
-  }, [debounced, circuits, texlabels, state.loading, spice, preludeReady, preludeFailedFor]);
+  }, [debounced, circuits, texlabels, files, hold, state.loading, spice, preludeReady, preludeFailedFor]);
 
   return { ...state, getPicMapping };
 }

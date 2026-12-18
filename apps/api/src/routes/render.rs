@@ -12,6 +12,9 @@ use axum::extract::Query;
 use axum::http::header;
 use axum::response::Response;
 use rpic_core::{CompileOptions, IncludePolicy};
+
+/// Circuit_macros' `dpictools.pic`, unmodified (see `assets/NOTICE.txt`).
+const DPICTOOLS: &str = include_str!("../assets/dpictools.pic");
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, Once};
@@ -276,6 +279,10 @@ pub async fn render(Query(q): Query<RenderQuery>, src: String) -> ApiResult<Resp
             circuits,
             texlabels,
             includes: IncludePolicy::Deny,
+            // The pic a Circuit_macros source expands to may `copy` this
+            // library (`NeedDpicTools`); the browser hands it to its own
+            // compile, and the server has no filesystem to read it from.
+            files: vec![("dpictools.pic".to_string(), DPICTOOLS.to_string())],
             ..Default::default()
         };
         let svg = rpic_core::render_svg_with_options(&src, &opts)?;

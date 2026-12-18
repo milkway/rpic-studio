@@ -582,6 +582,30 @@ clabel((3.7,0.7),"L1")
 .PE`,
   },
   {
+    id: "m4-lowpass",
+    title: { en: "Circuit_macros source (m4)", pt: "Fonte do Circuit_macros (m4)" },
+    description: {
+      en: "A low-pass filter written with Dwight Aplevich's Circuit_macros: m4 runs in the browser, then pic draws.",
+      pt: "Um filtro passa-baixas escrito com o Circuit_macros de Dwight Aplevich: o m4 roda no navegador, depois o pic desenha.",
+    },
+    tags: ["circuits", "macros"],
+    circuits: false,
+    source: `.PS
+# A Circuit_macros source: m4 expands it, then pic draws it.
+# The elements follow the current direction: up_, right_, down_.
+cct_init
+elen = 0.75
+Origin: Here
+source(up_ elen, AC); llabel(-,v,+)
+resistor(right_ elen); llabel(,R,)
+dot
+{ capacitor(down_ to (Here,Origin)); rlabel(,C,); dot }
+line right_ elen*2/3
+resistor(down_ Here.y-Origin.y); rlabel(,load,)
+line to Origin
+.PE`,
+  },
+  {
     id: "sim-rc",
     title: { en: "RC step response (simulate)", pt: "Resposta ao degrau RC (simular)" },
     description: {

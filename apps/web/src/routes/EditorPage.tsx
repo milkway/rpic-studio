@@ -45,7 +45,12 @@ import { useDiagram, useMe, useUpdateDiagram } from "@/lib/queries";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { PREFS_EVENT, pushPrefsSoon } from "@/lib/prefs";
-import { detectCircuits, detectTexLabels } from "@/lib/detect";
+import { detectCircuits, detectM4, detectTexLabels } from "@/lib/detect";
+import { exportedPic } from "@/lib/m4Export";
+import { useM4 } from "@/lib/useM4";
+import { afterExpansion, editorDiagnostics, m4FailureInfo, m4WarningInfo } from "@/lib/m4Diagnostics";
+import { CIRCUIT_MACROS_VERSION } from "@/lib/m4Library";
+import type { ObjectGeometry } from "@/lib/rpic";
 import { applySourceEdit, type SourceEdit } from "@/lib/simSource";
 import { mathActive, rememberMathPreference } from "@/lib/rpic";
 
@@ -61,6 +66,12 @@ function initialDoc(locale: Locale): DocState & { fromHash: boolean } {
   if (detectTexLabels(source)) rememberMathPreference();
   return { source, fromHash: !!shared };
 }
+
+// Documento m4: sem geometria por objeto (as posições são do texto expandido)
+const NO_OBJECTS: ObjectGeometry[] = [];
+const noPicMap = () => null;
+const noSourceChange = () => {};
+const noSourceEdit = () => false;
 
 /** Página principal: editor nanquim à esquerda, papel técnico à direita.
  *  Em `/` edita o rascunho local; em `/e/:id` edita um diagrama salvo. */
@@ -93,10 +104,32 @@ export function EditorPage() {
   // Circuitos e texlabels são 100% automáticos: ligam sozinhos quando o
   // código os usa (macros da biblioteca / rótulos $…$). Sem interruptor —
   // o status aparece na barra de Padrões.
-  const circuits = useMemo(() => detectCircuits(doc.source), [doc.source]);
-  const texlabels = useMemo(() => detectTexLabels(doc.source), [doc.source]);
+  //
+  // Documento m4 (Circuit_macros): o m4 expande num worker (lib/useM4.ts) e o
+  // rpic compila o pic EXPANDIDO. A biblioteca nativa de circuitos fica de
+  // fora (`resistor(...)` ali é a macro do Circuit_macros), e o que depende
+  // das posições do fonte — edição por objeto, paleta, Padrões — desliga.
+  const m4 = useMemo(() => detectM4(doc.source), [doc.source]);
+  const m4s = useM4(doc.source, m4);
+  const picSource = m4 ? (m4s.pic ?? "") : doc.source;
+  const circuits = useMemo(() => !m4 && detectCircuits(doc.source), [m4, doc.source]);
+  const texlabels = useMemo(() => detectTexLabels(picSource), [picSource]);
 
-  const rpic = useRpic(doc.source, { circuits, texlabels });
+  const rpic = useRpic(picSource, {
+    circuits,
+    texlabels,
+    files: m4 ? m4s.files : undefined,
+    expanded: m4,
+    hold: m4 && m4s.pic === null,
+  });
+  const m4Failure = m4 ? m4s.failure : null;
+  // O que SAI do editor num documento m4 (.pic, PNG, PDF): só a expansão do
+  // fonte corrente — a anterior fica no preview durante um erro, mas não pode
+  // ser baixada com o nome deste documento — e já como documento pic.
+  const exportPic = useMemo(
+    () => (m4s.pic !== null && m4s.picFor === doc.source ? exportedPic(m4s.pic) : null),
+    [m4s.pic, m4s.picFor, doc.source],
+  );
   const codeRef = useRef<CodePaneHandle>(null);
 
   // Carrega a Google Font do canvas (no-op para builtin) e as fontes por-objeto
@@ -124,22 +157,24 @@ export function EditorPage() {
   }, []);
 
   // Diagnósticos interpretados: posição precisa, texto humano e sugestões.
-  const errorInfo = useMemo(
-    () =>
-      rpic.errorDiag
-        ? explainDiagnostic(rpic.errorDiag, doc.source, locale, "error")
-        : rpic.error
-          ? explainRawError(rpic.error, locale)
-          : null,
-    [rpic.error, rpic.errorDiag, doc.source, locale],
-  );
-  const warningInfos = useMemo(
-    () => rpic.warnings.map((w) => explainDiagnostic(w, doc.source, locale, "warning")),
-    [rpic.warnings, doc.source, locale],
-  );
+  // Num documento m4: a falha do m4 vem primeiro (com a linha do fonte, quando
+  // o m4 a dá); o que o pic diz é sobre o texto expandido e perde a posição.
+  const errorInfo = useMemo(() => {
+    if (m4Failure) return m4FailureInfo(m4Failure, t);
+    const info = rpic.errorDiag
+      ? explainDiagnostic(rpic.errorDiag, picSource, locale, "error")
+      : rpic.error
+        ? explainRawError(rpic.error, locale)
+        : null;
+    return info && m4 ? afterExpansion(info, t) : info;
+  }, [m4Failure, rpic.error, rpic.errorDiag, picSource, locale, m4, t]);
+  const warningInfos = useMemo(() => {
+    const pic = rpic.warnings.map((w) => explainDiagnostic(w, picSource, locale, "warning"));
+    return m4 ? [...m4s.warnings.map(m4WarningInfo), ...pic.map((i) => afterExpansion(i, t))] : pic;
+  }, [rpic.warnings, picSource, locale, m4, m4s.warnings, t]);
   const allDiagnostics = useMemo(
-    () => (errorInfo ? [errorInfo] : warningInfos),
-    [errorInfo, warningInfos],
+    () => editorDiagnostics(errorInfo ? [errorInfo] : warningInfos, m4),
+    [errorInfo, warningInfos, m4],
   );
 
   // Math digitado com o build lean carregado: a troca de build exige
@@ -150,6 +185,9 @@ export function EditorPage() {
   const mathReloadArmed = useRef(false);
   const sourceRef = useRef(doc.source);
   sourceRef.current = doc.source;
+  // os rótulos `$…$` de um documento m4 só existem no pic EXPANDIDO
+  const picSourceRef = useRef(picSource);
+  picSourceRef.current = picSource;
   useEffect(() => {
     if (!texlabels || mathActive() || mathReloadArmed.current) return;
     mathReloadArmed.current = true;
@@ -161,7 +199,7 @@ export function EditorPage() {
     toast(t("math.loadingMath"));
     const id = window.setTimeout(() => {
       // pode ter apagado o $…$ nesse meio-tempo — só recarrega se ainda faz sentido
-      if (!detectTexLabels(sourceRef.current) || mathActive()) return;
+      if (!detectTexLabels(picSourceRef.current) || mathActive()) return;
       saveDraft(sourceRef.current, detectCircuits(sourceRef.current));
       window.location.reload();
     }, 1200);
@@ -315,6 +353,7 @@ export function EditorPage() {
       actions={
         <EditorToolbar
           source={doc.source}
+          expandedPic={m4 ? exportPic : undefined}
           svg={bakedSvg}
           circuits={circuits}
           texlabels={texlabels}
@@ -382,19 +421,32 @@ export function EditorPage() {
                 ))}
               </DropdownContent>
             </DropdownMenu>
-            <Tip label={t("defaults.tip")}>
-              <Button
-                variant="ink-ghost"
-                size="sm"
-                data-testid="defaults-button"
-                onClick={() => setDefaultsOpen((v) => !v)}
-                className={cn(defaultsOpen && "bg-(--color-ink-raised) text-(--color-ink-text)")}
-              >
-                <SlidersHorizontal size={13} />
-                <span className="max-sm:hidden">{t("defaults.button")}</span>
-              </Button>
-            </Tip>
-            <CircuitPalette onInsert={insertCircuit} />
+            {m4 ? (
+              <Tip label={t("m4.badgeTip")}>
+                <span
+                  data-testid="m4-badge"
+                  className="shrink-0 rounded border border-(--color-ink-border) px-1.5 py-0.5 font-mono text-[11px] text-(--color-ink-muted)"
+                >
+                  {t("m4.badge", { version: CIRCUIT_MACROS_VERSION })}
+                </span>
+              </Tip>
+            ) : (
+              <>
+                <Tip label={t("defaults.tip")}>
+                  <Button
+                    variant="ink-ghost"
+                    size="sm"
+                    data-testid="defaults-button"
+                    onClick={() => setDefaultsOpen((v) => !v)}
+                    className={cn(defaultsOpen && "bg-(--color-ink-raised) text-(--color-ink-text)")}
+                  >
+                    <SlidersHorizontal size={13} />
+                    <span className="max-sm:hidden">{t("defaults.button")}</span>
+                  </Button>
+                </Tip>
+                <CircuitPalette onInsert={insertCircuit} />
+              </>
+            )}
             <CssPanel source={doc.source} onSourceChange={setSource} />
             <div className="ml-auto flex items-center gap-1">
               <Tip label={t("editor.copyCode")}>
@@ -434,7 +486,7 @@ export function EditorPage() {
             />
           </div>
           <DefaultsBar
-            open={defaultsOpen}
+            open={defaultsOpen && !m4}
             source={doc.source}
             onApply={setSource}
             onClose={() => setDefaultsOpen(false)}
@@ -473,24 +525,26 @@ export function EditorPage() {
         <section className="min-h-0 min-w-0 bg-(--color-paper)">
           <PreviewTabs
             svg={bakedSvg}
-            source={doc.source}
+            source={m4 ? picSource : doc.source}
             circuits={circuits}
             texlabels={texlabels}
             docEpoch={docEpoch}
             animations={rpic.animations}
             version={rpic.version}
-            error={rpic.error}
+            error={m4Failure ? (errorInfo?.friendly ?? rpic.error) : rpic.error}
             loading={rpic.loading}
             compileMs={rpic.compileMs}
             canvas={canvas}
             onCanvasChange={changeCanvas}
-            objects={rpic.objects}
-            onJumpToLine={(line, col) => codeRef.current?.focusAt(line, col ?? 1)}
-            onSourceChange={setSource}
-            onSourceEdit={editSource}
+            objects={m4 ? NO_OBJECTS : rpic.objects}
+            onJumpToLine={(line, col) => {
+              if (!m4) codeRef.current?.focusAt(line, col ?? 1);
+            }}
+            onSourceChange={m4 ? noSourceChange : setSource}
+            onSourceEdit={m4 ? noSourceEdit : editSource}
             scroll={rpic.scroll}
             interactions={rpic.interactions}
-            getPicMap={rpic.getPicMapping}
+            getPicMap={m4 ? noPicMap : rpic.getPicMapping}
           />
         </section>
       </div>
