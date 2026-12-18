@@ -791,6 +791,33 @@ dot at Vin; dot at Vout
 .PE`,
   },
   {
+    id: "m4-sim-rc",
+    title: { en: "Circuit_macros figure that simulates (m4)", pt: "Figura do Circuit_macros que simula (m4)" },
+    description: {
+      en: "The RC step response drawn with Circuit_macros: libspice.m4 says which elements are SPICE elements, and the Simulate tab runs it.",
+      pt: "A resposta ao degrau RC desenhada com o Circuit_macros: o libspice.m4 diz quais elementos são elementos SPICE, e a aba Simular a executa.",
+    },
+    tags: ["circuits", "macros", "simulate"],
+    circuits: false,
+    source: `.PS
+# A Circuit_macros figure that simulates. libspice.m4 (from dune) wraps an
+# element: its SPICE name, its value, then the element as Circuit_macros
+# draws it. spice_rev puts the + of the source at the end of its stroke.
+cct_init
+include(libspice.m4)
+spice = 1
+elen = 0.75
+spice_rev(V1, \`PULSE(0 5 0 1u 1u 10m 20m)', \`source(up_ elen); llabel(-,v,+)')
+spice_elem(R1, 1k, \`resistor(right_ elen*1.5); llabel(,R,)')
+Out: Here
+spice_elem(C1, 1u, \`capacitor(down_ elen); rlabel(,C,)')
+line to V1.N
+spice_ground
+spice_cards(\`.tran 20u 5m
+.measure tran trise TRIG v(Out) VAL=0.5 RISE=1 TARG v(Out) VAL=4.5 RISE=1')
+.PE`,
+  },
+  {
     id: "geo-callout",
     title: { en: "Map: callout", pt: "Mapa: chamada" },
     description: {

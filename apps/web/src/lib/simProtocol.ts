@@ -17,6 +17,7 @@ import type {
   PicRun,
   ExtractOptions,
   PicSimOptions,
+  RenderOptions,
   SimDiagnostic,
   SimOptions,
   SimSession,
@@ -113,7 +114,7 @@ export type SimResponse =
 export interface SimApi {
   ensure: () => Promise<void>;
   openSession: (source: string, opts?: PicSimOptions) => SimSession;
-  renderPic: (source: string) => string;
+  renderPic: (source: string, opts?: RenderOptions) => string;
   /** Extração sem simular: a re-extração ao adotar um fonte reescrito
    *  (netlist com o valor novo) e o netlist de onde sai o deck denso. Ausente:
    *  o netlist mostrado fica o da abertura, e a grade fina fica a do deck. */

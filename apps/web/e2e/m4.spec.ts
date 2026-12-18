@@ -14,7 +14,7 @@ const selectAll = process.platform === "darwin" ? "Meta+a" : "Control+a";
 
 async function loadM4Example(page: import("@playwright/test").Page) {
   await page.getByTestId("examples-menu").click();
-  await page.getByRole("menuitem", { name: /Circuit_macros/ }).click();
+  await page.getByRole("menuitem", { name: /Circuit_macros source|Fonte do Circuit_macros/ }).click();
   // o rótulo `load` só existe no circuito: não é o SVG do documento anterior
   await expect(page.locator(stage)).toContainText("load", { timeout: 20_000 });
 }

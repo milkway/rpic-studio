@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { ready } from "@strategicprojects/rpic";
 import prelude from "virtual:dune-prelude";
 import { compileWithPrelude } from "@/lib/dunePrelude";
-import { detectSpice } from "@/lib/detect";
+import { detectM4, detectSpice } from "@/lib/detect";
 import { ensureDune, simulatePic } from "@/lib/dune";
 import { examples } from "@/lib/examples";
 
@@ -17,7 +17,8 @@ beforeAll(async () => {
   await ensureDune(readFileSync(require.resolve("@strategicprojects/dune-sim/pkg/dune_wasm_bg.wasm")));
 });
 
-const sims = examples.filter((e) => e.tags.includes("simulate"));
+// os de m4 (Circuit_macros) passam pelo rm4 antes: test/simM4.test.ts
+const sims = examples.filter((e) => e.tags.includes("simulate") && !detectM4(e.source));
 const byId = (id: string) => examples.find((e) => e.id === id)!.source;
 
 /** Coluna `name` do transiente. */
