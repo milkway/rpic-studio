@@ -13,6 +13,15 @@ import { explainDiagnostic } from "@/lib/errorInfo";
 import { solvePicMapping } from "@/lib/picCoords";
 import { DIVIDER_FIGURE, MEASURE_FIGURE, PIN_FIGURE, RC_FIGURE, RLC_FIGURE } from "./fixtures-sim";
 
+/** O prelude como TEXTO dentro da figura: logo depois da linha `.PS` (o rpic
+ * 0.20, como o dpic, não lê nada antes dela). Desloca as linhas do usuário
+ * de `prelude.split("\n").length`, como a concatenação antiga. */
+function afterPS(prelude: string, fig: string): string {
+  const [head, ...rest] = fig.split("\n");
+  if (!head.startsWith(".PS")) throw new Error("a figura de teste começa por .PS");
+  return head + "\n" + prelude + "\n" + rest.join("\n");
+}
+
 const require = createRequire(import.meta.url);
 
 beforeAll(async () => {
@@ -87,7 +96,7 @@ describe("prelude do dune no preview (issue #17)", () => {
       for (const o of objs) expect(o.col, String(re)).toBe(col);
     }
     // o SVG é o mesmo com ou sem a `scene` pedida (só lemos os blocos dela)
-    expect(b.svg).toBe(compile(prelude + "\n" + RLC_FIGURE, { circuits: true }).svg);
+    expect(b.svg).toBe(compile(afterPS(prelude, RLC_FIGURE), { circuits: true }).svg);
     expect(b.scene).toBeUndefined();
   });
 
@@ -138,9 +147,11 @@ describe("prelude do dune no preview (issue #17)", () => {
   // rpic 0.17.0: o prelude virou unidade nomeada; antes o Studio compilava
   // `prelude + "\n" + fonte` e re-baseava as posições. O desenho tem de sair
   // byte a byte igual, e os ids `sN` têm de bater com o `map` do dune.
+  // rpic 0.20.0: nada antes do `.PS` é lido (como no dpic), então a referência
+  // de texto põe o prelude logo DEPOIS do `.PS` (`afterPS`).
   it.each(Object.entries(FIGURES))("%s: SVG idêntico ao da concatenação e ids do map do dune", (_name, fig) => {
     const b = compileWithPrelude(fig, prelude, opts);
-    const legacy = compile(prelude + "\n" + fig, { circuits: true });
+    const legacy = compile(afterPS(prelude, fig), { circuits: true });
     expect(b.svg).toBe(legacy.svg);
     expect(b.objects.map((o) => [o.id, o.kind, o.bbox])).toEqual(
       legacy.objects.map((o) => [o.id, o.kind, o.bbox]),
