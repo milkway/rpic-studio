@@ -73,3 +73,12 @@ test("galeria: exemplo animado tem botão de replay que toca a animação", asyn
   // exemplo sem animação não mostra o botão
   await expect(page.getByTestId("example-pipeline").getByTestId("thumb-replay")).toHaveCount(0);
 });
+
+test("página de ajuda: a seção de filosofia aparece com o link para o texto completo", async ({ page }) => {
+  await page.goto("/ajuda");
+  const section = page.getByTestId("help-philosophy");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toBeVisible();
+  await expect(section.getByRole("heading")).toHaveText(/Filosofia|Philosophy/);
+  await expect(section.getByRole("link")).toHaveAttribute("href", "https://rpic.dev/docs/philosophy/");
+});
