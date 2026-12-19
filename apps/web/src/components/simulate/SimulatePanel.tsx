@@ -17,6 +17,7 @@ import {
   netPins,
   netShapes,
   netTraceName,
+  defaultProbes,
   probeSlots,
   toggleProbe,
   traceShapes,
@@ -164,14 +165,20 @@ export function SimulatePanel({
   const series = useMemo(() => (plot ? plotSeries(plot) : null), [plot]);
   const traceNames = useMemo(() => series?.traces.map((tr) => tr.name) ?? [], [series]);
   // traços visíveis na ordem do rawfile, cada um com o seu slot de cor
+  // sem escolha do usuário, o plot abre com os traços de `defaultTraces`
+  const deck = pic?.netlist ?? null;
+  const shown = useMemo(
+    () => probes ?? defaultProbes(traceNames, deck, MAX_TRACES),
+    [probes, traceNames, deck],
+  );
   const visible = useMemo(() => {
     if (!series) return [];
-    const slots = probeSlots(probes, traceNames, MAX_TRACES);
+    const slots = probeSlots(shown, traceNames, MAX_TRACES);
     return series.traces.flatMap((trace) => {
       const index = slots.get(trace.name.toLowerCase());
       return index === undefined ? [] : [{ trace, index }];
     });
-  }, [series, probes, traceNames]);
+  }, [series, shown, traceNames]);
   const groups = useMemo(
     () => groupByUnit(visible, [...new Set(series?.traces.map((tr) => tr.unit))]),
     [visible, series],
@@ -487,7 +494,7 @@ export function SimulatePanel({
   const toggleNet = (net: string) => {
     const trace = netTraceName(traceNames, net);
     if (!trace) return;
-    const r = toggleProbe(probes, traceNames, trace, MAX_TRACES);
+    const r = toggleProbe(shown, traceNames, trace, MAX_TRACES);
     if (r.full) toast(t("sim.probeFull", { n: String(MAX_TRACES) }));
     else setProbes(r.probes);
   };

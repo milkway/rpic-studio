@@ -60,6 +60,31 @@ export function probeSlots(probes: Probes, traceNames: readonly string[], max: n
   return new Map(traceNames.slice(0, max).map((n, i) => [n.toLowerCase(), i] as const));
 }
 
+/** Os traços com que um plot ABRE, na ordem do plot. Vale a escolha do autor:
+ *  os vetores de um cartão `.save` do netlist que existem no plot. Sem ela,
+ *  os do nível de topo — o interior de um subcircuito (`v(x1.n3)`,
+ *  `i(v.x1.v1)`) fica a um clique, e não toma o lugar (nem a escala) dos nós
+ *  da figura. Circuito sem subcircuito: todos, como sempre. */
+export function defaultTraces(traceNames: readonly string[], netlist: string | null): string[] {
+  const saved = new Set<string>();
+  for (const line of (netlist ?? "").split("\n")) {
+    const m = /^\.save\s+(.*)$/i.exec(line.trim());
+    if (m) for (const v of m[1].split(/\s+/)) saved.add(v.toLowerCase());
+  }
+  const chosen = traceNames.filter((n) => saved.has(n.toLowerCase()));
+  if (chosen.length > 0) return chosen;
+  const top = traceNames.filter((n) => !n.includes("."));
+  return top.length > 0 ? top : [...traceNames];
+}
+
+/** O padrão de {@link probeSlots} restrito aos traços de {@link defaultTraces}:
+ *  slot = a posição entre eles, de modo que o primeiro traço que abre tem
+ *  sempre a primeira cor. */
+export function defaultProbes(traceNames: readonly string[], netlist: string | null, max: number) {
+  const names = defaultTraces(traceNames, netlist).slice(0, max);
+  return new Map(names.map((n, i) => [n.toLowerCase(), i] as const));
+}
+
 /** Liga/desliga um traço. Ao ligar, volta ao slot NATURAL (a posição no plot,
  *  a cor que teria no padrão) se estiver livre, senão pega o menor livre — a
  *  cor de quem já está no gráfico nunca muda (segue a entidade). Cheio → `full`. */

@@ -1,4 +1,4 @@
-import { netTraceName, probeSlots, toggleProbe } from "@/lib/simFigure";
+import { defaultProbes, defaultTraces, netTraceName, probeSlots, toggleProbe } from "@/lib/simFigure";
 
 const names = ["v(vin)", "i(v1)", "v(vout)"];
 
@@ -41,5 +41,33 @@ describe("probe por clique (rede ↔ traço)", () => {
     const r = toggleProbe(null, names, "v(vout)", 2);
     expect(r.full).toBe(true);
     expect(r.probes.has("v(vout)")).toBe(false);
+  });
+});
+
+describe("os traços com que um plot abre", () => {
+  const flat = ["v(vin)", "i(v1)", "v(vout)"];
+  const sub = ["v(em)", "v(x1.n3)", "i(v.x1.v1)", "v(n2)", "v(x1.g2)", "v(top)", "i(v1)"];
+
+  it("circuito sem subcircuito: todos, nos slots de sempre", () => {
+    expect(defaultTraces(flat, "R1 a b 1k\n.tran 1u 1m\n")).toEqual(flat);
+    expect([...defaultProbes(flat, null, 8)]).toEqual([...probeSlots(null, flat, 8)]);
+  });
+
+  it("o interior de um subcircuito não abre no gráfico", () => {
+    expect(defaultTraces(sub, null)).toEqual(["v(em)", "v(n2)", "v(top)", "i(v1)"]);
+    expect([...defaultProbes(sub, null, 3)]).toEqual([
+      ["v(em)", 0],
+      ["v(n2)", 1],
+      ["v(top)", 2],
+    ]);
+  });
+
+  it("um cartão .save escolhe, inclusive um nó interno", () => {
+    const netlist = "X1 n1 0 sp_motor\n.SAVE v(X1.G2)  i(V1) v(nada)\n.end\n";
+    expect(defaultTraces(sub, netlist)).toEqual(["v(x1.g2)", "i(v1)"]);
+  });
+
+  it("só nós internos: mostra o que há", () => {
+    expect(defaultTraces(["v(x1.a)", "v(x1.b)"], null)).toEqual(["v(x1.a)", "v(x1.b)"]);
   });
 });

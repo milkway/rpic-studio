@@ -864,7 +864,8 @@ spice_cards(\`.include libspice.sub
     source: `.PS
 # A motor has no SPICE device: sp_motor (dune's libspice.sub) models the
 # armature (r, l), the constant k, the inertia j and the friction b. Its
-# speed, in rad/s, is the voltage of the inner node x1.w.
+# speed, in rad/s, is the voltage of the inner node x1.w; .save names what
+# the plot opens with.
 cct_init
 include(libspice.m4)
 spice = 1
@@ -876,8 +877,171 @@ line to V1.N
 spice_ground
 spice_cards(\`.include libspice.sub
 .tran 1m 200m
+.save v(x1.w) i(V1)
 .measure tran speed FIND v(x1.w) AT=200m
 .measure tran current FIND i(V1) AT=200m')
+.PE`,
+  },
+  {
+    id: "m4-sim-diac",
+    title: { en: "DIAC breaking over both ways (m4, subcircuit)", pt: "DIAC disparando nos dois sentidos (m4, subcircuito)" },
+    description: {
+      en: "A Circuit_macros sbs as the sp_diac subcircuit: it blocks up to vbo = 8 V in either direction, then holds about a volt.",
+      pt: "Um sbs do Circuit_macros como o subcircuito sp_diac: bloqueia até vbo = 8 V nos dois sentidos e depois segura cerca de um volt.",
+    },
+    tags: ["circuits", "macros", "simulate"],
+    circuits: false,
+    source: `.PS
+# A DIAC has no SPICE device: sp_diac (dune's libspice.sub) is two latches
+# back to back. The source ramps to +20 V and then to -20 V; the output
+# follows it up to the breakover voltage vbo and collapses, either way.
+cct_init
+include(libspice.m4)
+spice = 1
+elen = 0.75
+spice_rev(V1, PWL(0 0 10m 20 20m 0 30m -20), \`source(up_ elen); llabel(-,v_s,+)')
+spice_elem(R1, 1k, \`resistor(right_ elen); llabel(,R_1,)')
+Out: Here
+spice_sub2(X1, sp_diac vbo=8, \`sbs(down_ elen)')
+line to V1.N
+spice_ground
+spice_cards(\`.include libspice.sub
+.tran 10u 30m
+.measure tran top MAX v(Out)
+.measure tran bottom MIN v(Out)')
+.PE`,
+  },
+  {
+    id: "m4-sim-ujt",
+    title: { en: "Unijunction relaxation oscillator (m4, subcircuit)", pt: "Oscilador de relaxação com unijunção (m4, subcircuito)" },
+    description: {
+      en: "A Circuit_macros ujt as the sp_ujt subcircuit: the capacitor charges through R1 to the firing point and the emitter discharges it, again and again.",
+      pt: "Um ujt do Circuit_macros como o subcircuito sp_ujt: o capacitor carrega por R1 até o ponto de disparo e o emissor o descarrega, repetidamente.",
+    },
+    tags: ["circuits", "macros", "simulate"],
+    circuits: false,
+    source: `.PS
+# A unijunction transistor has no SPICE device: sp_ujt (dune's libspice.sub)
+# is a behavioural model. C1 charges through R1; at the peak point the
+# emitter conducts and empties it into R3. Change R1 or C1 to move the period.
+cct_init
+include(libspice.m4)
+spice = 1
+elen = 0.75
+spice_sub(X1, sp_ujt, \`ujt(up_ elen)', E, B1, B2)
+line from X1.P3 up_ elen/4
+spice_elem(R2, 100, \`resistor(up_ elen); rlabel(,R_2,)')
+Top: Here
+line from X1.P2 down_ elen/4
+spice_elem(R3, 47, \`resistor(down_ elen); llabel(,R_3,)')
+gy = Here.y
+spice_ground
+line from X1.P1 left_ elen
+Em: Here
+drop = Here.y - gy
+spice_elem(C1, 100n, \`capacitor(down_ drop); rlabel(,C_1,)')
+spice_ground
+move to Em
+rise = Top.y - Here.y
+spice_elem(R1, 10k, \`resistor(up_ rise); llabel(,R_1,)')
+line to Top
+line right_ elen
+drop = Here.y - gy
+spice_elem(V1, DC 12, \`source(down_ drop); llabel(+,V_s,-)')
+spice_ground
+spice_cards(\`.include libspice.sub
+.ic v(Em)=0
+.tran 5u 10m uic
+.measure tran peak MAX v(Em) FROM=5m TO=10m
+.measure tran valley MIN v(Em) FROM=5m TO=10m')
+.PE`,
+  },
+  {
+    id: "m4-sim-adcdac",
+    title: { en: "Eight bits there and back: ADC into DAC (m4, subcircuits)", pt: "Oito bits de ida e volta: ADC e DAC (m4, subcircuitos)" },
+    description: {
+      en: "A Circuit_macros adc and dac as sp_adc8 and sp_dac8, ten pins each: the output follows the input in steps of 1/256 of the reference.",
+      pt: "Um adc e um dac do Circuit_macros como sp_adc8 e sp_dac8, dez pinos cada: a saída acompanha a entrada em degraus de 1/256 da referência.",
+    },
+    tags: ["circuits", "macros", "simulate"],
+    circuits: false,
+    source: `.PS
+# Converters have no SPICE device: sp_adc8 and sp_dac8 (dune's libspice.sub)
+# take the input, the reference and eight bits. The sweep runs the input over
+# a quarter of a volt in fine steps: the output climbs a staircase whose step
+# is the reference over 256 (8 V / 256 = 31.25 mV). .save names what the plot
+# opens with; the other nodes are a click away.
+cct_init
+include(libspice.m4)
+spice = 1
+elen = 0.75
+spice_sub(X1, sp_adc8, \`adc(,elen*1.5,1,1,8)', In1, N1, Out1, Out2, Out3, Out4, Out5, Out6, Out7, Out8)
+spice_sub(X2, sp_dac8, \`dac(,elen*1.5,8,1,1)', In1, In2, In3, In4, In5, In6, In7, In8, N1, Out1) with .T.NW at X1.T.NE + (elen, 0)
+line from X1.P3 to X2.P1
+line from X1.P4 to X2.P2
+line from X1.P5 to X2.P3
+line from X1.P6 to X2.P4
+line from X1.P7 to X2.P5
+line from X1.P8 to X2.P6
+line from X1.P9 to X2.P7
+line from X1.P10 to X2.P8
+line from X1.P1 left_ elen/2
+In: Here
+spice_elem(V1, DC 0, \`source(down_ elen); rlabel(+,v_i,-)')
+gy = Here.y
+spice_ground
+line from X1.P2 up_ elen/2
+Ref: Here
+line to (X2.P9.x, Here.y) then to X2.P9
+line from Ref left_ elen*2.5
+drop = Here.y - gy
+spice_elem(V2, DC 8, \`source(down_ drop); rlabel(+,V_r,-)')
+spice_ground
+line from X2.P10 right_ elen/2
+Out: Here
+drop = Here.y - gy
+spice_elem(R1, 10k, \`resistor(down_ drop); llabel(,R_1,)')
+spice_ground
+spice_cards(\`.include libspice.sub
+.dc V1 4 4.25 1m
+.save v(In) v(Out)')
+.PE`,
+  },
+  {
+    id: "m4-sim-scs",
+    title: { en: "Silicon controlled switch fired by its anode gate (m4, subcircuit)", pt: "Chave controlada de silício disparada pelo gate de anodo (m4, subcircuito)" },
+    description: {
+      en: "A Circuit_macros scs written as a two-terminal element with its gates inside the block (spice_subt), as the sp_scs subcircuit: a pulse that pulls the anode gate down turns it on.",
+      pt: "Um scs do Circuit_macros escrito como elemento de dois terminais com os gates dentro do bloco (spice_subt), como o subcircuito sp_scs: um pulso que puxa o gate de anodo para baixo o liga.",
+    },
+    tags: ["circuits", "macros", "simulate"],
+    circuits: false,
+    source: `.PS
+# scs(down_ elen,,T) is a two-terminal element that keeps its gates inside:
+# spice_subt names the terminals of the subcircuit (anode, cathode, gate,
+# anode gate) and leaves the drawing on its path. Before the pulse the switch
+# blocks 10 V; after it, it stays on with under a volt across it.
+cct_init
+include(libspice.m4)
+spice = 1
+elen = 0.75
+spice_rev(V1, DC 10, \`source(up_ elen); llabel(-,v_s,+)')
+spice_elem(R1, 100, \`resistor(right_ elen*1.75); llabel(,R_1,)')
+A: Here
+spice_subt(X1, sp_scs, \`scs(down_ elen,,T)', A, K, G, Ga)
+line to V1.N
+spice_ground
+line from X1.P4 right_ elen/4
+spice_elem(R2, 1k, \`resistor(right_ elen); llabel(,R_2,)')
+drop = Here.y - V1.N.y
+spice_elem(V2, PULSE(10 5 1m 1u 1u 1m 1), \`source(down_ drop); llabel(+,v_g,-)')
+spice_ground
+line from X1.P3 left_ elen/2
+spice_elem(R3, 1k, \`resistor(down_ X1.P3.y - V1.N.y); rlabel(,R_3,)')
+spice_cards(\`.include libspice.sub
+.tran 10u 4m
+.measure tran before FIND v(A) AT=0.5m
+.measure tran after FIND v(A) AT=3.5m')
 .PE`,
   },
   {
