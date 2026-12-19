@@ -107,6 +107,21 @@ function elementOf(e: SyntheticEvent): string | null {
   return target.closest?.(`.${EL}`)?.getAttribute("data-el") ?? null;
 }
 
+/** A bbox do que se VÊ de uma forma. O `libspice.m4` guarda o valor do
+ *  elemento como texto sem tinta no centro dele (`"PWL(0 0 10m 20 …)" colored
+ *  "none"`): entra na `getBBox()` como qualquer texto, e um valor comprido
+ *  esticava a caixa do elemento por cima do circuito inteiro. Some da medida
+ *  (fora do layout só durante a chamada, síncrona — nada é pintado). */
+function inkBBox(g: SVGGraphicsElement): DOMRect {
+  const hidden = [...g.querySelectorAll<SVGTextElement>('text[fill="none"]')];
+  for (const t of hidden) t.style.display = "none";
+  try {
+    return g.getBBox();
+  } finally {
+    for (const t of hidden) t.style.removeProperty("display");
+  }
+}
+
 /** Folga da caixa de um elemento, em px de tela. */
 const EL_PAD_PX = 4;
 
@@ -127,7 +142,7 @@ function addElementPad(root: HTMLElement, el: SliderElement): SVGRectElement | n
     if (typeof g.getBBox !== "function") continue;
     let b: DOMRect;
     try {
-      b = g.getBBox();
+      b = inkBBox(g);
     } catch {
       continue;
     }
@@ -174,7 +189,7 @@ function overlayValue(
     if (typeof g.getBBox !== "function") continue;
     let b: DOMRect;
     try {
-      b = g.getBBox();
+      b = inkBBox(g);
     } catch {
       continue;
     }
