@@ -853,6 +853,34 @@ spice_cards(\`.include libspice.sub
 .PE`,
   },
   {
+    id: "m4-sim-motor",
+    title: { en: "DC motor running up (m4, subcircuit)", pt: "Motor CC acelerando (m4, subcircuito)" },
+    description: {
+      en: "A Circuit_macros motor as the sp_motor subcircuit of dune's libspice.sub: armature and mechanics, with the speed as the voltage of an inner node.",
+      pt: "Um motor do Circuit_macros como o subcircuito sp_motor do libspice.sub do dune: armadura e mecânica, com a velocidade como a tensão de um nó interno.",
+    },
+    tags: ["circuits", "macros", "simulate"],
+    circuits: false,
+    source: `.PS
+# A motor has no SPICE device: sp_motor (dune's libspice.sub) models the
+# armature (r, l), the constant k, the inertia j and the friction b. Its
+# speed, in rad/s, is the voltage of the inner node x1.w.
+cct_init
+include(libspice.m4)
+spice = 1
+elen = 0.75
+spice_rev(V1, \`PULSE(0 12 0 1u 1u 1 2)', \`source(up_ elen); llabel(-,vs,+)')
+line right_ elen
+spice_sub2(X1, sp_motor, \`ttmotor(down_ elen)')
+line to V1.N
+spice_ground
+spice_cards(\`.include libspice.sub
+.tran 1m 200m
+.measure tran speed FIND v(x1.w) AT=200m
+.measure tran current FIND i(V1) AT=200m')
+.PE`,
+  },
+  {
     id: "geo-callout",
     title: { en: "Map: callout", pt: "Mapa: chamada" },
     description: {

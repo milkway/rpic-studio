@@ -124,6 +124,24 @@ describe("um elemento sem dispositivo SPICE é um subcircuito do libspice.sub", 
   });
 });
 
+describe("o motor do libspice.sub", () => {
+  const motor = examples.find((e) => e.id === "m4-sim-motor")!.source;
+
+  it("acelera até a velocidade em que a força contraeletromotriz encontra a fonte", async () => {
+    const pic = api.extractPic!(motor);
+    expect(pic.diagnostics).toEqual([]);
+    expect(pic.netlist).toContain("X1 n1 0 sp_motor\n");
+    const res = await new SimHost(api).handle(request(motor));
+    if (res.type !== "ok") throw new Error(JSON.stringify(res.error));
+    expect(res.run.diagnostics).toEqual([]);
+    const at = (name: string) => res.run.measurements.find((x) => x.name === name)!.value!;
+    // 12 = i r + k w e k i = b w, com os padrões: w tende a 12/0,052 = 230,8
+    // (constante de tempo de 38 ms: em 200 ms falta meio por cento)
+    expect(at("speed")).toBeGreaterThan(228);
+    expect(at("speed")).toBeLessThan(12 / 0.052);
+  });
+});
+
 describe("falhas do m4 na simulação", () => {
   it("um erro do m4 vira erro da figura, com a linha do documento", () => {
     const bad = ".PS\ncct_init\nspice = 1\ninclude(nothere.m4)\n.PE\n";
