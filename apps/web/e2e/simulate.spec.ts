@@ -920,3 +920,17 @@ test("tiristor do Circuit_macros simula como subcircuito do libspice.sub", async
   await expect(page.getByTestId("sim-figure").locator("svg")).toBeVisible();
   await page.screenshot({ path: info.outputPath("simulate-m4-scr.png") });
 });
+
+// O motor CC do libspice.sub: a velocidade é a tensão de um nó interno.
+const M4_MOTOR = examples.find((e) => e.id === "m4-sim-motor")!.source;
+
+test("motor do Circuit_macros acelera na aba Simular", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWith(page, M4_MOTOR, "light", "spice_sub2(X1");
+  await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
+  await page.getByTestId("sim-run").click();
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done", { timeout: 20_000 });
+  await expect(page.getByTestId("sim-netlist-code")).toContainText("X1 n1 0 sp_motor");
+  await expect(page.getByTestId("sim-trace-0")).toHaveAttribute("d", /^M/);
+  await page.screenshot({ path: info.outputPath("simulate-m4-motor.png") });
+});
