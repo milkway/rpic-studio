@@ -25,15 +25,22 @@ import type {
   TypedPlot,
   TypedRawfile,
 } from "@strategicprojects/dune-sim";
-import wasmUrl from "@strategicprojects/dune-sim/pkg/dune_wasm_bg.wasm?url";
+import mathWasmUrl from "@strategicprojects/dune-sim/pkg/dune_wasm_math_bg.wasm?url";
+import { detectTexLabels } from "./detect";
 
 let readyPromise: Promise<void> | null = null;
 
-/** Carrega o WASM do dune (idempotente). Browser/worker: URL do asset (padrão);
- *  Node/Vitest: os bytes (`readFileSync`). Falha → limpa o slot p/ re-tentar. */
-export function ensureDune(input: string | URL | BufferSource = wasmUrl): Promise<void> {
+/** Carrega o WASM do dune (idempotente). Browser/worker: o build com
+ *  matemática (padrão) — é ele que compõe os rótulos `$…$` na figura da
+ *  simulação, como a aba Image; Node/Vitest: os bytes (`readFileSync`) do
+ *  build que o teste escolher (`math` diz qual). Falha → limpa o slot p/
+ *  re-tentar. */
+export function ensureDune(
+  input: string | URL | BufferSource = mathWasmUrl,
+  math = input === mathWasmUrl,
+): Promise<void> {
   if (!readyPromise) {
-    readyPromise = dune.ready(input).catch((e) => {
+    readyPromise = dune.ready(input, { math }).catch((e) => {
       readyPromise = null;
       throw e;
     });
@@ -41,11 +48,20 @@ export function ensureDune(input: string | URL | BufferSource = wasmUrl): Promis
   return readyPromise;
 }
 
+/** As opções da figura com `texlabels` ligado quando ela tem um rótulo
+ *  `$…$` (a mesma detecção da aba Image) e o build carregado compõe
+ *  matemática. Extração, sessão e desenho têm de pedir IGUAL: o rótulo
+ *  composto muda a página, e o mapa dos terminais é o daquela página. */
+function withTex<T extends { texlabels?: boolean }>(source: string, opts?: T): T | undefined {
+  if (opts?.texlabels !== undefined || !dune.hasMath() || !detectTexLabels(source)) return opts;
+  return { ...(opts as T), texlabels: true };
+}
+
 /** Extrai o deck da figura e simula. Colunas em `Float64Array` (complexo =
  *  re,im intercalados; NaN/±inf preservados) em buffers PRÓPRIOS do JS — o
  *  worker os TRANSFERE no `postMessage`, sem cópia. Requer `ensureDune()`. */
 export function simulatePic(source: string, opts?: PicSimOptions): PicRun {
-  return dune.simulatePicTyped(source, opts);
+  return dune.simulatePicTyped(source, withTex(source, opts));
 }
 
 /** O que o worker usa da `Session` do dune-sim (os testes injetam uma falsa). */
@@ -66,7 +82,7 @@ export interface SimSession {
  *  `simulatePicTyped` fresco). Lança `SimError` (kind `pic` com a extração,
  *  ou `parse`/`elaborate`…). Requer `ensureDune()`. Libere com `free()`. */
 export function openSession(source: string, opts?: PicSimOptions): SimSession {
-  return dune.Session.fromPic(source, opts);
+  return dune.Session.fromPic(source, withTex(source, opts));
 }
 
 /** Sessão de um deck SPICE (o netlist da grade de exibição, issue #33): sem
@@ -78,7 +94,7 @@ export function openDeck(deck: string, opts?: SimOptions): SimSession {
 
 /** Só a extração (netlist + mapa), sem simular. Requer `ensureDune()`. */
 export function extractPic(source: string, opts?: ExtractOptions): PicExtraction {
-  return dune.extractPic(source, opts);
+  return dune.extractPic(source, withTex(source, opts));
 }
 
 /** SVG da figura compilada pelo rpic INTERNO do dune com o prelude — a MESMA
@@ -87,7 +103,7 @@ export function extractPic(source: string, opts?: ExtractOptions): PicExtraction
  *  (aceita as linhas `.tran`/`.ac`…, que o rpic 0.11 do Studio rejeita).
  *  Lança `SimError` kind `pic` (um diagnóstico `compile`) se o rpic rejeitar. */
 export function renderPic(source: string, opts?: RenderOptions): string {
-  return dune.renderPic(source, opts);
+  return dune.renderPic(source, withTex(source, opts));
 }
 
 /** Execução/plot com colunas tipadas — o que o painel consome. */

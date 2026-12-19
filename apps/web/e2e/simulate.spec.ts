@@ -58,7 +58,7 @@ for (const theme of ["light", "dark"] as const) {
     // o wasm do dune só é buscado quando o painel RODA
     const duneRequests: string[] = [];
     page.on("request", (r) => {
-      if (/dune_wasm_bg.*\.wasm/.test(r.url())) duneRequests.push(r.url());
+      if (/dune_wasm(_math)?_bg.*\.wasm/.test(r.url())) duneRequests.push(r.url());
     });
 
     await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
@@ -302,7 +302,7 @@ test("slider: clicar no resistor abre o slider ancorado; arrastar muda o gráfic
   await openWith(page, RC, "light");
   const duneRequests: string[] = [];
   page.on("request", (r) => {
-    if (/dune_wasm_bg.*\.wasm/.test(r.url())) duneRequests.push(r.url());
+    if (/dune_wasm(_math)?_bg.*\.wasm/.test(r.url())) duneRequests.push(r.url());
   });
   await runRC(page);
   const loads = duneRequests.length;
@@ -538,7 +538,7 @@ test("preview de fonte spice usa o prelude do dune: sem erro falso, e o SIM simu
   await page.setViewportSize({ width: 1440, height: 900 });
   const duneRequests: string[] = [];
   page.on("request", (r) => {
-    if (/dune_wasm_bg.*\.wasm/.test(r.url())) duneRequests.push(r.url());
+    if (/dune_wasm(_math)?_bg.*\.wasm/.test(r.url())) duneRequests.push(r.url());
   });
   await openWith(page, RLC_FIGURE, "light");
   // uma fonte spice abre na aba Simular (#40): a figura está na aba Imagem
