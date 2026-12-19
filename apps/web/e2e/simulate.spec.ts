@@ -40,6 +40,10 @@ async function openWith(
         JSON.stringify({ source: src, circuits: true, savedAt: new Date().toISOString() }),
       );
       localStorage.setItem("rpic:theme.v1", th);
+      // Um fonte com `$…$` no build sem matemática recarrega a página UMA vez
+      // (1,2 s depois) para trocar de build; quem já tem a preferência gravada
+      // abre direto no build certo — senão a recarga cai no meio do teste.
+      if (src.includes("$")) localStorage.setItem("rpic:math.v1", "1");
       localStorage.setItem("rpic:locale.v1", "en");
     },
     [source, theme] as const,
@@ -917,7 +921,8 @@ test("tiristor do Circuit_macros simula como subcircuito do libspice.sub", async
   await runRC(page);
   await expect(page.getByTestId("sim-netlist-code")).toContainText("X1 A 0 Gate sp_scr");
   await expect(page.getByTestId("sim-trace-0")).toHaveAttribute("d", /^M/);
-  await expect(page.getByTestId("sim-figure").locator("svg")).toBeVisible();
+  // (os rótulos `$…$` são <svg> aninhados: o primeiro é a figura)
+  await expect(page.getByTestId("sim-figure").locator("svg").first()).toBeVisible();
   await page.screenshot({ path: info.outputPath("simulate-m4-scr.png") });
 });
 
@@ -986,8 +991,9 @@ test("trocar de exemplo limpa a simulação anterior e roda a nova", async ({ pa
 // não ganham contorno.
 test("o realce não mostra o valor oculto nem contorna os glifos do rótulo", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const src = M4_UJT.replace("llabel(,R3,)", "llabel(,$R_3$,)");
-  expect(src).not.toBe(M4_UJT);
+  // o exemplo já escreve os rótulos em TeX
+  const src = M4_UJT;
+  expect(src).toContain("llabel(,$R_3$,)");
   await openWith(page, src, "light", "spice_sub(X1");
   await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
   await page.getByTestId("sim-run").click();
@@ -1122,4 +1128,47 @@ test("subcircuito sem parâmetro escrito: o motor mostra os padrões e o editado
   await r.press("Enter");
   await expect(code).toContainText("sp_motor k=100m r=2");
   await expect(r).toHaveValue("2");
+});
+
+// Referência navegável: num documento m4, o botão abre o catálogo em abas;
+// escolher uma entrada mostra a explicação e Inserir a escreve no cursor.
+test("Referência: abas, busca e inserir no cursor (m4); ausente num desenho comum", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const diac = examples.find((e) => e.id === "m4-sim-diac")!.source;
+  await openWith(page, diac, "light", "spice_sub2(X1");
+  const code = page.locator('[data-testid="code-pane"] .cm-content');
+  await page.getByTestId("reference-button").click();
+  const panel = page.getByTestId("reference-panel");
+  await expect(panel).toBeVisible();
+  // abre nas macros do libspice
+  await expect(page.getByTestId("reference-tab-libspice")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("reference-item-spice_elem")).toBeVisible();
+  // outra aba
+  await page.getByTestId("reference-tab-subckt").click();
+  await expect(page.getByTestId("reference-item-sp_motor")).toBeVisible();
+  await expect(page.getByTestId("reference-item-spice_elem")).toHaveCount(0);
+  // a busca atravessa as abas
+  await page.getByTestId("reference-search").fill("pwl");
+  await expect(page.getByTestId("reference-item-PWL")).toBeVisible();
+  await page.getByTestId("reference-item-PWL").click();
+  await expect(page.getByTestId("reference-detail")).toContainText("PWL(t1 v1 t2 v2");
+  // cabe na janela
+  const box = (await panel.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(1440);
+  expect(box.y + box.height).toBeLessThanOrEqual(900);
+  // inserir: no cursor, e o painel fecha
+  await page.keyboard.press("Escape");
+  await code.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type("\n");
+  await page.getByTestId("reference-button").click();
+  await page.getByTestId("reference-search").fill("sp_xtal");
+  await page.getByTestId("reference-item-sp_xtal").click();
+  await page.getByTestId("reference-insert").click();
+  await expect(panel).toHaveCount(0);
+  await expect(code).toContainText(/\.PE\s*sp_xtal$/);
+
+  // um desenho comum não tem o botão
+  await openWith(page, '.PS\nbox "a"\n.PE\n', "light", "box");
+  await expect(page.getByTestId("reference-button")).toHaveCount(0);
 });
