@@ -1053,3 +1053,73 @@ test("o editor explica spice_sub2 ao passar o mouse e completa sp_", async ({ pa
   await expect(option).toBeVisible();
   await expect(page.locator(".cm-completionInfo .cm-rpic-help")).toContainText("sp_motor r=1 l=1m");
 });
+
+// Parâmetros de subcircuito: um `X` não tem valor que a sessão altere, então
+// clicar nele abre os parâmetros como campos; cada um escreve no fonte m4 e
+// a simulação reabre.
+test("subcircuito: clicar no DIAC abre os parâmetros; vbo reescreve o fonte e re-simula", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const diac = examples.find((e) => e.id === "m4-sim-diac")!.source;
+  await openWith(page, diac, "light", "spice_sub2(X1");
+  await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
+  await page.getByTestId("sim-run").click();
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done", { timeout: 20_000 });
+  const code = page.locator('[data-testid="code-pane"] .cm-content');
+  const panel = page.getByTestId("simulate-panel");
+  await expect(panel).toContainText("9.47");
+
+  const x1 = await elementPoint(page, "X1");
+  await page.mouse.click(x1.x, x1.y);
+  const sub = page.getByTestId("sim-sub");
+  await expect(sub).toBeVisible();
+  await expect(sub).toHaveAttribute("data-refdes", "X1");
+  await expect(page.getByTestId("sim-sub-fn")).toHaveText("sp_diac");
+  await expect(page.getByTestId("sim-sub-about")).toContainText("DIAC");
+  await expect(page.getByTestId("sim-sub-row")).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath("simulate-subckt.png") });
+
+  const vbo = page.getByTestId("sim-sub-vbo");
+  await expect(vbo).toHaveValue("8");
+  await vbo.fill("12");
+  await vbo.press("Enter");
+  await expect(code).toContainText("sp_diac vbo=12");
+  await expect(page.getByTestId("sim-writeback")).toHaveAttribute("data-ok", "1");
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done");
+  // disparou mais alto: o pico deixou de ser 9,47 V
+  await expect(panel).not.toContainText("9.47");
+  await expect(sub).toBeVisible();
+  await expect(vbo).toHaveValue("12");
+
+  // inválido: nada é escrito
+  await vbo.fill("abc");
+  await vbo.press("Enter");
+  await expect(vbo).toHaveAttribute("aria-invalid", "true");
+  await expect(code).toContainText("sp_diac vbo=12");
+});
+
+test("subcircuito sem parâmetro escrito: o motor mostra os padrões e o editado entra no fonte", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const motor = examples.find((e) => e.id === "m4-sim-motor")!.source;
+  await openWith(page, motor, "light", "sp_motor");
+  await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
+  await page.getByTestId("sim-run").click();
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done", { timeout: 20_000 });
+  const code = page.locator('[data-testid="code-pane"] .cm-content');
+
+  const x1 = await elementPoint(page, "X1");
+  await page.mouse.click(x1.x, x1.y);
+  await expect(page.getByTestId("sim-sub-row")).toHaveCount(5);
+  const k = page.getByTestId("sim-sub-k");
+  await expect(k).toHaveValue("");
+  await expect(k).toHaveAttribute("placeholder", "50m");
+  await k.fill("100m");
+  await k.press("Enter");
+  await expect(code).toContainText("sp_motor k=100m");
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done");
+  await expect(k).toHaveValue("100m");
+  const r = page.getByTestId("sim-sub-r");
+  await r.fill("2");
+  await r.press("Enter");
+  await expect(code).toContainText("sp_motor k=100m r=2");
+  await expect(r).toHaveValue("2");
+});
