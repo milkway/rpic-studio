@@ -423,6 +423,15 @@ export function SeedControl({
         </Button>
       )}
       <div className="ml-auto flex shrink-0 items-center gap-1">
+        <a
+          href="https://milkway.github.io/dune/expressions/#random"
+          target="_blank"
+          rel="noreferrer"
+          className="px-1 font-mono text-[11px] text-(--color-text-muted) underline decoration-dotted underline-offset-2 hover:text-(--color-text)"
+          data-testid="sim-seed-help"
+        >
+          {t("sim.seed.help")}
+        </a>
         {requested && (
           <Tip label={t("sim.seed.clearTip")}>
             <Button variant="ghost" size="sm" onClick={onClear} data-testid="sim-seed-clear">
