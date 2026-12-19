@@ -1009,3 +1009,20 @@ test("o realce não mostra o valor oculto nem contorna os glifos do rótulo", as
   expect(seen.glyphs).toBeGreaterThan(0);
   expect(seen.glyphStroke.every((s) => s === "none")).toBe(true);
 });
+
+// A caixa de um elemento é a do que se vê dele: o valor que o libspice.m4
+// guarda sem tinta (aqui `PWL(0 0 10m 20 20m 0 30m -20)`) não a estica.
+test("a caixa de acerto do elemento não se estica pelo valor oculto", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const diac = examples.find((e) => e.id === "m4-sim-diac")!.source;
+  await openWith(page, diac, "light", "spice_sub2(X1");
+  await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
+  await page.getByTestId("sim-run").click();
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done", { timeout: 20_000 });
+  const v1 = (await page.getByTestId("sim-el-V1").boundingBox())!;
+  const r1 = (await page.getByTestId("sim-el-R1").boundingBox())!;
+  // a fonte é vertical: mais alta que larga, e à esquerda do resistor
+  expect(v1.width).toBeLessThan(v1.height);
+  expect(v1.x + v1.width).toBeLessThan(r1.x + r1.width / 2);
+  await expect(page.locator('.sim-figure text[style*="display"]')).toHaveCount(0);
+});
