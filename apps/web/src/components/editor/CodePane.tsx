@@ -28,6 +28,8 @@ export interface CodePaneHandle {
    *  edição foi calculada: se o documento não é ele (ou o trecho cai fora),
    *  NADA muda e devolve `false`. */
   applyEdit: (edit: { from: number; to: number; insert: string }, base?: string) => boolean;
+  /** Escreve `text` no cursor (no lugar da seleção) e foca o editor. */
+  insert: (text: string) => void;
 }
 
 interface CodePaneProps {
@@ -87,6 +89,12 @@ export const CodePane = forwardRef<CodePaneHandle, CodePaneProps>(function CodeP
       if (base !== undefined && view.state.doc.toString() !== base) return false;
       view.dispatch({ changes: { from, to, insert }, userEvent: "input.simulate" });
       return true;
+    },
+    insert(text) {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dispatch(view.state.replaceSelection(text), { scrollIntoView: true, userEvent: "input.reference" });
+      view.focus();
     },
   }));
 

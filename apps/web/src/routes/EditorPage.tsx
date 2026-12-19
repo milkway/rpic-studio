@@ -11,6 +11,7 @@ import { PreviewTabs } from "@/components/preview/PreviewTabs";
 import { SaveDialog } from "@/components/dialogs/SaveDialog";
 import { DefaultsBar } from "@/components/editor/DefaultsBar";
 import { CircuitPalette } from "@/components/editor/CircuitPalette";
+import { ReferencePanel } from "@/components/editor/ReferencePanel";
 import { insertCircuitElement, type CircuitElement } from "@/lib/circuitCatalog";
 import { Button } from "@/components/ui/Button";
 import {
@@ -45,7 +46,7 @@ import { useDiagram, useMe, useUpdateDiagram } from "@/lib/queries";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { PREFS_EVENT, pushPrefsSoon } from "@/lib/prefs";
-import { detectCircuits, detectM4, detectTexLabels } from "@/lib/detect";
+import { detectCircuits, detectM4, detectSpice, detectTexLabels } from "@/lib/detect";
 import { exportedPic } from "@/lib/m4Export";
 import { useM4 } from "@/lib/useM4";
 import { afterExpansion, editorDiagnostics, m4FailureInfo, m4WarningInfo } from "@/lib/m4Diagnostics";
@@ -109,6 +110,8 @@ export function EditorPage() {
   // fora (`resistor(...)` ali é a macro do Circuit_macros), e o que depende
   // das posições do fonte — edição por objeto, paleta, Padrões — desliga.
   const m4 = useMemo(() => detectM4(doc.source), [doc.source]);
+  const spiceMarked = useMemo(() => detectSpice(doc.source), [doc.source]);
+  const helpCtx = useMemo(() => ({ m4, spice: spiceMarked }), [m4, spiceMarked]);
   const m4s = useM4(doc.source, m4);
   const picSource = m4 ? (m4s.pic ?? "") : doc.source;
   const circuits = useMemo(() => !m4 && detectCircuits(doc.source), [m4, doc.source]);
@@ -446,6 +449,7 @@ export function EditorPage() {
                 <CircuitPalette onInsert={insertCircuit} />
               </>
             )}
+            <ReferencePanel context={helpCtx} onInsert={(text) => codeRef.current?.insert(text)} />
             <CssPanel source={doc.source} onSourceChange={setSource} />
             <div className="ml-auto flex items-center gap-1">
               <Tip label={t("editor.copyCode")}>
