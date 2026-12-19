@@ -962,3 +962,50 @@ test("ADC e DAC de oito bits do Circuit_macros fazem a escada na aba Simular", a
   await expect(page.getByTestId("sim-trace-0")).toHaveAttribute("d", /^M/);
   await page.screenshot({ path: info.outputPath("simulate-m4-adcdac.png") });
 });
+
+// Trocar de documento com a simulação aberta: o painel recomeça (nada do
+// circuito anterior) e, como o usuário já simulou, o novo roda sozinho.
+test("trocar de exemplo limpa a simulação anterior e roda a nova", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWith(page, M4_UJT, "light", "spice_sub(X1");
+  await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
+  await page.getByTestId("sim-run").click();
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done", { timeout: 20_000 });
+  await expect(page.getByTestId("sim-netlist-code")).toContainText("sp_ujt");
+
+  await page.getByRole("button", { name: /Examples|Exemplos/ }).first().click();
+  await page.getByRole("menuitem", { name: /DC motor running up/ }).click();
+  await expect(page.getByTestId("sim-netlist-code")).toContainText("sp_motor", { timeout: 20_000 });
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done");
+  await expect(page.getByTestId("sim-netlist-code")).not.toContainText("sp_ujt");
+  await expect(page.getByTestId("sim-stale")).toHaveCount(0);
+});
+
+// Realce do hover: o valor que o libspice.m4 guarda sem desenhar (`fill="none"`,
+// no centro do elemento) continua invisível, e os glifos de um rótulo `$…$`
+// não ganham contorno.
+test("o realce não mostra o valor oculto nem contorna os glifos do rótulo", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const src = M4_UJT.replace("llabel(,R3,)", "llabel(,$R_3$,)");
+  expect(src).not.toBe(M4_UJT);
+  await openWith(page, src, "light", "spice_sub(X1");
+  await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
+  await page.getByTestId("sim-run").click();
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done", { timeout: 20_000 });
+  await page.getByTestId("sim-el-R3").hover();
+  await expect(page.locator(".sim-figure .sim-hl").first()).toBeAttached();
+  const seen = await page.evaluate(() => {
+    const hl = [...document.querySelectorAll(".sim-figure .sim-hl")];
+    const hidden = hl.flatMap((g) => [...g.querySelectorAll('text[fill="none"]')]);
+    const glyphs = hl.flatMap((g) => [...g.querySelectorAll("svg path")]);
+    return {
+      hidden: hidden.map((t) => getComputedStyle(t).fill),
+      glyphStroke: glyphs.map((p) => getComputedStyle(p).stroke),
+      glyphs: glyphs.length,
+    };
+  });
+  expect(seen.hidden.length).toBeGreaterThan(0);
+  expect(seen.hidden.every((f) => f === "none")).toBe(true);
+  expect(seen.glyphs).toBeGreaterThan(0);
+  expect(seen.glyphStroke.every((s) => s === "none")).toBe(true);
+});

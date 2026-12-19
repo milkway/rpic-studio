@@ -84,6 +84,11 @@ interface SimulatePanelProps {
   /** Escrita de volta: troca um trecho do fonte (o editor a aplica como UMA
    *  edição desfazível). Ausente = slider só mexe na simulação. */
   onSourceEdit?: (edit: SourceEdit, base: string) => boolean;
+  /** Roda sozinho na 1ª vez em que fica visível: o painel de um documento
+   *  recém-carregado, quando o usuário já vinha simulando (PreviewTabs). */
+  autoRun?: boolean;
+  /** O usuário (ou o `autoRun`) iniciou uma simulação. */
+  onRun?: () => void;
   /** Testes: worker falso. */
   workerFactory?: WorkerFactory;
 }
@@ -107,6 +112,8 @@ export function SimulatePanel({
   tabs,
   onJumpToLine,
   onSourceEdit,
+  autoRun = false,
+  onRun,
   workerFactory,
 }: SimulatePanelProps) {
   const { t } = useI18n();
@@ -550,8 +557,18 @@ export function SimulatePanel({
   })();
   const run = () => {
     setWriteNote(null);
+    onRun?.();
     sim.start(source);
   };
+  // `autoRun`: uma vez só, quando o painel aparece (a aba pode trocar um
+  // render depois do documento) e ainda está ocioso.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!autoRun || !active || autoRan.current) return;
+    autoRan.current = true;
+    if (sim.status === "idle") run();
+    // só a visibilidade dispara; `run` lê o fonte do render em que ela veio
+  }, [autoRun, active]);
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="simulate-panel">
