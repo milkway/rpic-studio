@@ -334,6 +334,7 @@ const en = {
   "sim.seed.clear": "Nominal",
   "sim.seed.clearTip": "Back to the nominal values: no seed, the random functions return their nominal value",
   "sim.seed.copy": "Copy the seed as an .options line",
+  "sim.seed.help": "what is agauss?",
   "sim.seed.unused": "this deck calls no random function: the seed only drives the transient noise sources",
 
   // editor
@@ -805,6 +806,7 @@ const pt: Record<MessageKey, string> = {
   "sim.seed.clear": "Nominal",
   "sim.seed.clearTip": "Volta aos valores nominais: sem semente, as funções aleatórias devolvem o valor nominal",
   "sim.seed.copy": "Copiar a semente como linha .options",
+  "sim.seed.help": "o que é agauss?",
   "sim.seed.unused": "este deck não chama função aleatória: a semente só vale para as fontes de ruído transiente",
 
   "editor.draft": "rascunho",
