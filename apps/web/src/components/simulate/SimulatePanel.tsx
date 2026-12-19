@@ -40,6 +40,8 @@ import {
   type SourceWaveform,
   type WaveEditFailure,
 } from "@/lib/simWaveform";
+import { subcktEdit, subcktInstances, type SubcktEditFailure, type SubcktInstance } from "@/lib/simSubckt";
+import { SUBCKTS } from "@/lib/editorHelp";
 import { measureRows } from "@/lib/simMeasure";
 import { fourierGroups } from "@/lib/simFourier";
 import {
@@ -62,6 +64,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover
 import { SimFigure, type ProbeNet, type SliderElement } from "./SimFigure";
 import { ElementSlider, sourceKeyword } from "./ElementSlider";
 import { WaveformEditor, waveArgLabel } from "./WaveformEditor";
+import { SubcktEditor } from "./SubcktEditor";
 import { TimeScrubber } from "./TimeScrubber";
 import { groupByUnit, MAX_TRACES, traceStyle, WaveformChart } from "./WaveformChart";
 import {
@@ -265,11 +268,20 @@ export function SimulatePanel({
   const wave: SourceWaveform | null =
     control === null ? (waves.find((w) => w.refdes === selectedEl) ?? null) : null;
   const waveKey = waves.map((w) => w.refdes).join(" ");
+  // ---- instâncias de subcircuito com parâmetros (`sp_diac vbo=8`): um `X`
+  // não tem valor que a sessão altere; clicar abre o editor de parâmetros ----
+  const subs: SubcktInstance[] = useMemo(() => {
+    if (!spanMap || sim.source !== source) return [];
+    return subcktInstances(source, spanMap, SUBCKTS);
+  }, [spanMap, sim.source, source]);
+  const subckt: SubcktInstance | null =
+    control === null && wave === null ? (subs.find((s) => s.refdes === selectedEl) ?? null) : null;
+  const subKey = subs.map((s) => s.refdes).join(" ");
   useEffect(() => {
     // sessão nova (outros elementos): fecha o slider/editor se o elemento sumiu
-    const open = new Set([...controls.map((c) => c.refdes), ...waveKey.split(" ")]);
+    const open = new Set([...controls.map((c) => c.refdes), ...waveKey.split(" "), ...subKey.split(" ")]);
     setSelectedEl((cur) => (cur && open.has(cur) ? cur : null));
-  }, [controls, waveKey]);
+  }, [controls, waveKey, subKey]);
   const sliderElements: SliderElement[] = useMemo(() => {
     if (!map) return [];
     const adjustable: SliderElement[] = controls.map((c) => {
@@ -288,8 +300,14 @@ export function SimulatePanel({
       label: t("sim.wave.edit", { refdes: w.refdes }),
       altered: null,
     }));
-    return [...adjustable, ...sources];
-  }, [map, controls, waves, sim.alters, t]);
+    const instances: SliderElement[] = subs.map((s) => ({
+      refdes: s.refdes,
+      shapes: elementShapes(map, s.refdes),
+      label: t("sim.sub.edit", { refdes: s.refdes }),
+      altered: null,
+    }));
+    return [...adjustable, ...sources, ...instances];
+  }, [map, controls, waves, subs, sim.alters, t]);
   const alteredList = controls.filter((c) => sim.alters[c.refdes] !== undefined);
 
   // âncora do slider (desktop): sob a caixa do elemento, dentro do contêiner
@@ -412,6 +430,36 @@ export function SimulatePanel({
         name: t(waveArgLabel(w, w.args[index])),
         value: r.written,
       }),
+    });
+  };
+  const SUB_REASON: Record<SubcktEditFailure, MessageKey> = {
+    "no-instance": "sim.sub.fail.noInstance",
+    "no-param": "sim.sub.fail.noInstance",
+    "not-literal": "sim.wave.fail.notLiteral",
+    invalid: "sim.wave.fail.invalid",
+  };
+  /** Escreve um parâmetro da instância no fonte (UMA edição do editor,
+   *  desfazível) e REABRE a sessão no texto novo: o subcircuito é expandido
+   *  ao abrir, nenhum `alter` o alcança; sliders seguem. */
+  const writeSub = (s: SubcktInstance, name: string, text: string) => {
+    if (!onSourceEdit) return;
+    const fail = (reason: MessageKey) =>
+      setWriteNote({
+        ok: false,
+        text: t("sim.wave.notWritten", { refdes: s.refdes, reason: t(reason) }),
+      });
+    if (sim.source !== source) return fail("sim.wb.stale");
+    const current = mapFor();
+    if (!current) return fail("sim.wb.unavailable");
+    const r = subcktEdit(source, current, s.refdes, name, text, SUBCKTS);
+    if (!r.ok) return fail(SUB_REASON[r.reason]);
+    if (!onSourceEdit(r.edit, source)) return fail("sim.wb.stale");
+    const next = applySourceEdit(source, r.edit);
+    ownMap.current = { source: next, map: r.map };
+    sim.reopen(next);
+    setWriteNote({
+      ok: true,
+      text: t("sim.sub.written", { refdes: s.refdes, name, value: r.written }),
     });
   };
   const closeSlider = () => {
@@ -688,7 +736,7 @@ export function SimulatePanel({
               bottom sheet do slider, e o valor acompanha o arrasto */}
           {measurePanel && (
             // com o slider aberto no celular, as medidas sobem para o topo do sheet
-            <div className={cn("mt-2", (control || wave) && "max-sm:hidden")}>{measurePanel}</div>
+            <div className={cn("mt-2", (control || wave || subckt) && "max-sm:hidden")}>{measurePanel}</div>
           )}
           {control && (
             <ElementSlider
@@ -708,6 +756,16 @@ export function SimulatePanel({
               key={wave.refdes}
               wave={wave}
               onCommit={(index, text) => writeWave(wave, index, text)}
+              onClose={closeSlider}
+              anchor={anchor}
+              mobileTop={measurePanel || undefined}
+            />
+          )}
+          {subckt && (
+            <SubcktEditor
+              key={subckt.refdes}
+              sub={subckt}
+              onCommit={(name, text) => writeSub(subckt, name, text)}
               onClose={closeSlider}
               anchor={anchor}
               mobileTop={measurePanel || undefined}
