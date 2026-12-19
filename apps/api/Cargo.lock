@@ -2426,13 +2426,13 @@ dependencies = [
 
 [[package]]
 name = "rpic-core"
-version = "0.21.1"
-source = "git+https://github.com/milkway/rpic-lang.git?tag=v0.21.1#5e14cc3f774af1d3a61444d5a90178c6ab53f3aa"
+version = "0.21.2"
+source = "git+https://github.com/milkway/rpic-lang.git?tag=v0.21.2#a5606e02d34a01ba45871cc5e7d86a767e930976"
 
 [[package]]
 name = "rpic-render"
-version = "0.21.1"
-source = "git+https://github.com/milkway/rpic-lang.git?tag=v0.21.1#5e14cc3f774af1d3a61444d5a90178c6ab53f3aa"
+version = "0.21.2"
+source = "git+https://github.com/milkway/rpic-lang.git?tag=v0.21.2#a5606e02d34a01ba45871cc5e7d86a767e930976"
 dependencies = [
  "ratex-layout",
  "ratex-parser",
