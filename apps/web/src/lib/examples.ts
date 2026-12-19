@@ -899,8 +899,8 @@ cct_init
 include(libspice.m4)
 spice = 1
 elen = 0.75
-spice_rev(V1, PWL(0 0 10m 20 20m 0 30m -20), \`source(up_ elen); llabel(-,v_s,+)')
-spice_elem(R1, 1k, \`resistor(right_ elen); llabel(,R_1,)')
+spice_rev(V1, PWL(0 0 10m 20 20m 0 30m -20), \`source(up_ elen); llabel(-,vs,+)')
+spice_elem(R1, 1k, \`resistor(right_ elen); llabel(,R1,)')
 Out: Here
 spice_sub2(X1, sp_diac vbo=8, \`sbs(down_ elen)')
 line to V1.N
@@ -930,24 +930,24 @@ spice = 1
 elen = 0.75
 spice_sub(X1, sp_ujt, \`ujt(up_ elen)', E, B1, B2)
 line from X1.P3 up_ elen/4
-spice_elem(R2, 100, \`resistor(up_ elen); rlabel(,R_2,)')
+spice_elem(R2, 100, \`resistor(up_ elen); rlabel(,R2,)')
 Top: Here
 line from X1.P2 down_ elen/4
-spice_elem(R3, 47, \`resistor(down_ elen); llabel(,R_3,)')
+spice_elem(R3, 47, \`resistor(down_ elen); llabel(,R3,)')
 gy = Here.y
 spice_ground
 line from X1.P1 left_ elen
 Em: Here
 drop = Here.y - gy
-spice_elem(C1, 100n, \`capacitor(down_ drop); rlabel(,C_1,)')
+spice_elem(C1, 100n, \`capacitor(down_ drop); rlabel(,C1,)')
 spice_ground
 move to Em
 rise = Top.y - Here.y
-spice_elem(R1, 10k, \`resistor(up_ rise); llabel(,R_1,)')
+spice_elem(R1, 10k, \`resistor(up_ rise); llabel(,R1,)')
 line to Top
 line right_ elen
 drop = Here.y - gy
-spice_elem(V1, DC 12, \`source(down_ drop); llabel(+,V_s,-)')
+spice_elem(V1, DC 12, \`source(down_ drop); llabel(+,Vs,-)')
 spice_ground
 spice_cards(\`.include libspice.sub
 .ic v(Em)=0
@@ -987,7 +987,7 @@ line from X1.P9 to X2.P7
 line from X1.P10 to X2.P8
 line from X1.P1 left_ elen/2
 In: Here
-spice_elem(V1, DC 0, \`source(down_ elen); rlabel(+,v_i,-)')
+spice_elem(V1, DC 0, \`source(down_ elen); rlabel(+,vi,-)')
 gy = Here.y
 spice_ground
 line from X1.P2 up_ elen/2
@@ -995,12 +995,12 @@ Ref: Here
 line to (X2.P9.x, Here.y) then to X2.P9
 line from Ref left_ elen*2.5
 drop = Here.y - gy
-spice_elem(V2, DC 8, \`source(down_ drop); rlabel(+,V_r,-)')
+spice_elem(V2, DC 8, \`source(down_ drop); rlabel(+,Vr,-)')
 spice_ground
 line from X2.P10 right_ elen/2
 Out: Here
 drop = Here.y - gy
-spice_elem(R1, 10k, \`resistor(down_ drop); llabel(,R_1,)')
+spice_elem(R1, 10k, \`resistor(down_ drop); llabel(,R1,)')
 spice_ground
 spice_cards(\`.include libspice.sub
 .dc V1 4 4.25 1m
@@ -1025,19 +1025,19 @@ cct_init
 include(libspice.m4)
 spice = 1
 elen = 0.75
-spice_rev(V1, DC 10, \`source(up_ elen); llabel(-,v_s,+)')
-spice_elem(R1, 100, \`resistor(right_ elen*1.75); llabel(,R_1,)')
+spice_rev(V1, DC 10, \`source(up_ elen); llabel(-,vs,+)')
+spice_elem(R1, 100, \`resistor(right_ elen*1.75); llabel(,R1,)')
 A: Here
 spice_subt(X1, sp_scs, \`scs(down_ elen,,T)', A, K, G, Ga)
 line to V1.N
 spice_ground
 line from X1.P4 right_ elen/4
-spice_elem(R2, 1k, \`resistor(right_ elen); llabel(,R_2,)')
+spice_elem(R2, 1k, \`resistor(right_ elen); llabel(,R2,)')
 drop = Here.y - V1.N.y
-spice_elem(V2, PULSE(10 5 1m 1u 1u 1m 1), \`source(down_ drop); llabel(+,v_g,-)')
+spice_elem(V2, PULSE(10 5 1m 1u 1u 1m 1), \`source(down_ drop); llabel(+,vg,-)')
 spice_ground
 line from X1.P3 left_ elen/2
-spice_elem(R3, 1k, \`resistor(down_ X1.P3.y - V1.N.y); rlabel(,R_3,)')
+spice_elem(R3, 1k, \`resistor(down_ X1.P3.y - V1.N.y); rlabel(,R3,)')
 spice_cards(\`.include libspice.sub
 .tran 10u 4m
 .measure tran before FIND v(A) AT=0.5m
