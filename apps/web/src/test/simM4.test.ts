@@ -142,6 +142,66 @@ describe("o motor do libspice.sub", () => {
   });
 });
 
+describe("os exemplos dos lotes seguintes do libspice.sub", () => {
+  const source = (id: string) => examples.find((e) => e.id === id)!.source;
+  const run = async (id: string) => {
+    const pic = api.extractPic!(source(id));
+    expect(pic.diagnostics).toEqual([]);
+    const res = await new SimHost(api).handle(request(source(id)));
+    if (res.type !== "ok") throw new Error(JSON.stringify(res.error));
+    expect(res.run.diagnostics).toEqual([]);
+    const at = (name: string) => res.run.measurements.find((x) => x.name === name)!.value!;
+    return { netlist: pic.netlist, run: res.run, at };
+  };
+
+  it("o DIAC dispara em vbo nos dois sentidos", async () => {
+    const { netlist, at } = await run("m4-sim-diac");
+    expect(netlist).toContain("X1 Out 0 sp_diac vbo=8\n");
+    expect(at("top")).toBeGreaterThan(7.5);
+    expect(at("top")).toBeLessThan(9.5);
+    expect(at("bottom")).toBeLessThan(-7.5);
+    expect(at("bottom")).toBeGreaterThan(-9.5);
+  });
+
+  it("a unijunção oscila entre o vale e o pico", async () => {
+    const { netlist, at } = await run("m4-sim-ujt");
+    expect(netlist).toMatch(/^X1 Em \S+ \S+ sp_ujt$/m);
+    expect(at("peak")).toBeGreaterThan(6.5);
+    expect(at("peak")).toBeLessThan(8.5);
+    expect(at("valley")).toBeGreaterThan(1);
+    expect(at("valley")).toBeLessThan(2.5);
+  });
+
+  it("o par ADC e DAC de oito bits devolve a entrada em degraus de 1/256 da referência", async () => {
+    const { netlist, run: r } = await run("m4-sim-adcdac");
+    expect(netlist).toMatch(/^X1 In Ref( \S+){8} sp_adc8$/m);
+    expect(netlist).toMatch(/^X2( \S+){8} Ref Out sp_dac8$/m);
+    const step = 8 / 256;
+    const plot = r.plots[0];
+    const column = (name: string) => plot.columns[plot.variables.findIndex((v) => v.name.toLowerCase() === name)];
+    const out = column("v(out)");
+    const vin = column("v(in)");
+    const levels = new Set<number>();
+    for (let i = 0; i < out.length; i++) {
+      const k = out[i] / step;
+      // a saída está sempre num degrau, e a menos de um degrau da entrada
+      expect(Math.abs(k - Math.round(k))).toBeLessThan(1e-3);
+      expect(Math.abs(out[i] - vin[i])).toBeLessThanOrEqual(step * 1.001);
+      levels.add(Math.round(k));
+    }
+    // 4 V a 4,25 V são oito degraus
+    expect(levels.size).toBeGreaterThanOrEqual(8);
+    expect(levels.size).toBeLessThanOrEqual(10);
+  });
+
+  it("a chave controlada dispara pelo gate de anodo e fica ligada", async () => {
+    const { netlist, at } = await run("m4-sim-scs");
+    expect(netlist).toMatch(/^X1 A 0 \S+ \S+ sp_scs$/m);
+    expect(at("before")).toBeCloseTo(10, 2);
+    expect(at("after")).toBeLessThan(1.2);
+  });
+});
+
 describe("falhas do m4 na simulação", () => {
   it("um erro do m4 vira erro da figura, com a linha do documento", () => {
     const bad = ".PS\ncct_init\nspice = 1\ninclude(nothere.m4)\n.PE\n";

@@ -934,3 +934,31 @@ test("motor do Circuit_macros acelera na aba Simular", async ({ page }, info) =>
   await expect(page.getByTestId("sim-trace-0")).toHaveAttribute("d", /^M/);
   await page.screenshot({ path: info.outputPath("simulate-m4-motor.png") });
 });
+
+// Os lotes seguintes do libspice.sub: um oscilador (transiente) e um par de
+// conversores de dez pinos (varredura DC).
+const M4_UJT = examples.find((e) => e.id === "m4-sim-ujt")!.source;
+const M4_ADCDAC = examples.find((e) => e.id === "m4-sim-adcdac")!.source;
+
+test("oscilador de unijunção do Circuit_macros oscila na aba Simular", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWith(page, M4_UJT, "light", "spice_sub(X1");
+  await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
+  await page.getByTestId("sim-run").click();
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done", { timeout: 20_000 });
+  await expect(page.getByTestId("sim-netlist-code")).toContainText("sp_ujt");
+  await expect(page.getByTestId("sim-trace-0")).toHaveAttribute("d", /^M/);
+  await page.screenshot({ path: info.outputPath("simulate-m4-ujt.png") });
+});
+
+test("ADC e DAC de oito bits do Circuit_macros fazem a escada na aba Simular", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWith(page, M4_ADCDAC, "light", "spice_sub(X1");
+  await page.getByRole("tab", { name: /Simulate|SIM/ }).click();
+  await page.getByTestId("sim-run").click();
+  await expect(page.getByTestId("sim-status")).toHaveAttribute("data-state", "done", { timeout: 20_000 });
+  await expect(page.getByTestId("sim-netlist-code")).toContainText("sp_adc8");
+  await expect(page.getByTestId("sim-netlist-code")).toContainText("sp_dac8");
+  await expect(page.getByTestId("sim-trace-0")).toHaveAttribute("d", /^M/);
+  await page.screenshot({ path: info.outputPath("simulate-m4-adcdac.png") });
+});
