@@ -14,9 +14,11 @@ import { bracketMatching } from "@codemirror/language";
 import { lintGutter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { rpicCompletions } from "./rpicCompletions";
+import { rpicHelp, setHelpLocale } from "./rpicHelp";
 import { rpicLanguage } from "./rpicLanguage";
 import { rpicEditorTheme } from "./rpicTheme";
 import type { ErrorInfo } from "@/lib/errorInfo";
+import { useI18n } from "@/lib/i18n";
 
 export interface CodePaneHandle {
   /** Move o cursor para a posição (1-based) e foca o editor. */
@@ -63,6 +65,9 @@ export const CodePane = forwardRef<CodePaneHandle, CodePaneProps>(function CodeP
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const initialDarkRef = useRef(dark);
+  // a dica do mouse e o painel do autocompletar são criados fora do React
+  const { locale } = useI18n();
+  setHelpLocale(locale);
 
   useImperativeHandle(ref, () => ({
     focusAt(line, col) {
@@ -100,6 +105,7 @@ export const CodePane = forwardRef<CodePaneHandle, CodePaneProps>(function CodeP
           history(),
           bracketMatching(),
           autocompletion({ override: [rpicCompletions], icons: false }),
+          rpicHelp(),
           keymap.of([...defaultKeymap, ...historyKeymap, ...completionKeymap, indentWithTab]),
           rpicLanguage(),
           themeCompartment.of(rpicEditorTheme(initialDarkRef.current)),

@@ -1,0 +1,403 @@
+{
+ "capacitor": {
+  "signature": "capacitor(linespec,chars,R,height,wid)",
+  "notes": "Arg2 chars:\n [d]F or blank: flat plates; d=hatched fill\n [d]C = polarized, curved plate; d=variable\n CP = constant phase\n E = polarized rectangular plates\n K = filled rectangular plates\n M = rectangular plates\n N = one rectangular plate\n P = alternate polarized\n + = polarity sign to right of drawing dir\n +L =polarity sign to left\narg3 = R: reversed orientation\narg4 = height (defaults F: dimen_/3;\n         C,P: dimen_/4; E,K: dimen_/5)\narg5 = wid (defaults F: height*0.3;\n         C,P: height*0.4; E,K: height)"
+ },
+ "resistor": {
+  "signature": "resistor(linespec, cycles, chars, cycle wid)",
+  "notes": "chars: AC: complex element\n       E: ebox\n       ES: ebox with slash\n       F: FDNR (freq-dependent neg resistor)\n       Q: offset\n       H: squared\n       N: IEEE (default)\n       B: not burnable\n       T: thermistor\n       V: varistor variant\n       R: to right of drawing direction"
+ },
+ "potentiometer": {
+  "signature": "potentiometer(linespec, cycles, fractional pos, length, fractional pos, length,...)",
+  "notes": "Resistor in a block, tapped at fractional positions\nwith specified (possibly negative) arrow lengths.\nTaps are labelled T1, T2, ..."
+ },
+ "KelvinR": {
+  "signature": "KelvinR(cycles,[R],cycle wid)",
+  "notes": "IEEE resistor with kelvin taps added\nif arg1 is blank then a [] block is used\nUses m4nN and tr_xy from resistor"
+ },
+ "FTcap": {
+  "signature": "FTcap(chars)",
+  "notes": "Feed-through capacitor; composite element\nderived from a two-terminal element.\nDefined points: .Start, .End, .C\nchars: A|B|C|D element type"
+ },
+ "addtaps": {
+  "signature": "addtaps([ahead | type=ahead;name=Name], fractional pos, length, fractional pos, length,...)",
+  "notes": "ahead = blank or one of . - <- -> <->\nTap names are Tap1, Tap2, ...  or\nName1, Name2, ... if specified"
+ },
+ "tapped": {
+  "signature": "tapped(`two-terminal element', . | <- | -> | <-> , fractional pos, length, fractional pos, length,...)",
+  "notes": "Draw the two-terminal element and taps in a [] block"
+ },
+ "shielded": {
+  "signature": "shielded(`two-terminal element',L|U, line attributes)",
+  "notes": "  L= shield left half (wrt drawing direction)\n  R= shield right half (default both halves)"
+ },
+ "b_current": {
+  "signature": "b_current(label, above_|below_, O[ut], S[tart]|E[nd], frac)",
+  "notes": "Branch current for last-drawn element.  The arrowhead\nis drawn frac (default 2/3) of the way between\nthe line end and element body."
+ },
+ "larrow": {
+  "signature": "larrow(label, <-, separation)",
+  "notes": "Arrow alongside the left of the last-drawn\nelement"
+ },
+ "rarrow": {
+  "signature": "rarrow(label, <-, separation)",
+  "notes": "Arrow alongside the right of the last-drawn\nelement"
+ },
+ "inductor": {
+  "signature": "inductor(linespec, W|L, cycles, M|P|K[n], loop wid)",
+  "notes": "W=wide arcs (default narrow); L=looped arcs\narg3= integer (number of loops)\narg4= M[n]=metal core\n      P[n]=(ferrite) powder core (dashed lines)\n      K[n]=long-dashed core lines\n      n=integer (default 2 lines)\narg5 loop wid defaults W,L: dimen_/5,\n                     other: dimen_/8"
+ },
+ "m4m_core": {
+  "signature": "m4m_core(bottom center, length, ht offset, separation, linetype, nlines)",
+  "notes": " nlines=lines for the metal core"
+ },
+ "transformer": {
+  "signature": "transformer(linespec, L|R, np, [A|M[n]|P[n]|K[n]][W|L][D1|D2|D12|D21], ns)",
+  "notes": "2-winding transformer or choke:\nnp = number of primary arcs\nns = number of secondary arcs\nA = air core;\nM[n] = metal core (default); n=number of lines\nP[n] = powder (dashed) core\nK[n] = long dashed core\nW = wide windings; L = looped windings\nD1: phase dots at P1 and S1 ends; D2: dots\nat P2 and S2 ends; D12: dots at P1 and S2\nends; D21: dots at P2 and S1 ends"
+ },
+ "delay": {
+  "signature": "delay(linespec, width, attributes or keys)",
+  "notes": "keys:\n    wdth=expr;\n    lgth=expr;\n    type=A|S;\n    body=attributes; e.g. shaded"
+ },
+ "xtal": {
+  "signature": "xtal(linespec, keys)",
+  "notes": " (2-terminal crystal)\nkeys:\n  type=N (default) or R (round);\ntype N keys:\n  lgth=expr; (body length)\n  wdth=expr; (body width)\n  bxwd=expr; (body inner box width)\n  box= box attributes; (shaded ...)\ntype R keys:\n  outerdiam=expr;\n  innerdiam=expr;\n  outer= outer circle attributes; (dotted ...)\n  inner= inner circle attributes; (shaded ...)"
+ },
+ "source": {
+  "signature": "source(linespec, chars, diameter, R, attributes, body name)",
+  "notes": " chars:\n  AC = AC source;\n  B = bulb;\n  F = fluorescent;\n  G = generator;\n  H = step function;\n  I = current source;\n  i = alternate current source;\n  ii = double arrowhead current source;\n  ti = truncated-bar current source;\n  dci = DC current source;\n  L = lamp;\n  N = neon; NA = neon 2; NB = neon 3;\n  P = pulse;\n  Q = charge;\n  R = ramp;\n  S[C[r]|E[r]] = sinusoid;\n    SC = quarter arc; SE = arc; r = right orientation;\n  T = triangle;\n  U = square-wave;\n  V = voltage source;\n  v = alternate voltage source;\n  tv = truncated bar voltage source;\n  dcv = DC voltage source;\n  X = interior X;\n  other = custom interior label or waveform;\n  arg 4: R = reversed polarity;\n  arg 5 modifies the circle with e.g., color or fill\n  arg 6 names the body [] block"
+ },
+ "ttmotor": {
+  "signature": "ttmotor(linespec, string, diameter, brushwid, brushht)"
+ },
+ "consource": {
+  "signature": "consource(linespec ,V|I|tv|v|ti|i|P, R, attributes)",
+  "notes": "Controlled source\nArg3:\n V= voltage\n I= current\n v= voltage type 2\n tv= voltage type 3\n i= current type 2\n ti= current type 3\n P= proximity sensor\narg 4 can be used to modify the body with e.g.\n  color, fill, or ;internal symbols\n  e.g. consource(,,,; \"S\" at C)"
+ },
+ "geiger": {
+  "signature": "geiger(linespec, r, diameter, R, attributes, body name)",
+  "notes": "Arguments as for source except arg2 r = right orientation"
+ },
+ "Proxim": {
+  "signature": "Proxim(size, U|D|L|R|degrees, attributes)",
+  "notes": " Proximity symbol\n Arg2 default: current direction"
+ },
+ "Magn": {
+  "signature": "Magn(len, ht, U|D|L|R|degrees)",
+  "notes": " Magnetic relay action symbol"
+ },
+ "battery": {
+  "signature": "battery(linespec, n, R)",
+  "notes": "Arg 3: reversed polarity"
+ },
+ "ebox": {
+  "signature": "ebox(linespec, length, ht, greyvalue, box attributes)",
+  "notes": "Length and ht (of the element) are relative to\nthe direction of linespec"
+ },
+ "fuse": {
+  "signature": "fuse(linespec, chars, wid, ht, attributes)",
+  "notes": "chars dA|B|C|D|S|SB|HB|HC or dA (=D)"
+ },
+ "arrester": {
+  "signature": "arrester(linespec, [chars][D[L|R]], body len[:arrowhead ht], body ht[:arrowhead wid], attributes)",
+  "notes": "arg2 chars:\n  G= spark gap (default)\n  g= general (dots)\n  E= gas discharge\n  S= box enclosure\n  C= carbon block\n  A= electrolytic cell\n  H= horn gap\n  P= protective gap\n  s= sphere gap\n  F= film element\n  M= multigap\nmodifiers:\n  R= right orientation\n  L= left orientation\n  D= 3-terminal element for S, E only with\n     terminals A, B, G"
+ },
+ "memristor": {
+  "signature": "memristor(linespec, wid, ht, attributes)"
+ },
+ "pvcell": {
+  "signature": "pvcell(linespec, wid, ht, attributes)"
+ },
+ "heater": {
+  "signature": "heater(linespec, nparts|keys, wid, ht, boxspec|[E[R][T]])",
+  "notes": "If arg5 contains E, draws an\nheatere(linespec,keys,[R][T]) otherwise a\nheatert(linespec,nparts,wid,ht,boxspec)"
+ },
+ "heatere": {
+  "signature": "heatere(linespec, keys, [R|T])",
+  "notes": "R: right orientation\nT: truncates leads to the width of the body\nkeys: (for body)\n  lgth=expr;\n  wdth=expr; (default lgth*2/5)\n  cycles=expr;\n  line=attributes"
+ },
+ "heatert": {
+  "signature": "heatert(linespec, nparts|keys, wid,ht,boxspec)",
+  "notes": "keys: parts=expr;\n      lgth=expr;\n      wdth=expr;\n      box=attributes;\nargs 3-5 unused if any key is given\narg5= body attributes"
+ },
+ "lamp": {
+  "signature": "lamp(linespec,[R][T],attributes)"
+ },
+ "thermocouple": {
+  "signature": "thermocouple(linespec, wid, ht, L|R [T])",
+  "notes": "T=truncated leads;\nR=right orientation"
+ },
+ "cbreaker": {
+  "signature": "cbreaker(linespec, L|R, D|Th|TS, body name)",
+  "notes": "circuit breaker to left or right of linespec,\nD=with dots; Th=thermal; TS=squared thermal\nDefault body bounding box name is Br"
+ },
+ "jumper": {
+  "signature": "jumper(linespec,chars|keys)",
+  "notes": "Two-terminal solder jumper with named body parts.\nchars: character sequence normally beginning\n with C and ending with D specifying the jumper\n components and their attribs: C is first, D last,\n E is empty (blank) gap, J is filled gap, B is\n box component.\n The components are named T1, T2, ...\n e.g. CED is a simple open jumper (default);\n CJD closed; CEBED three-contact open;\n CJBED three-contact open and closed.\nkeys:\n      type=chars as above;\n      body=attributes; (e.g. fill_(0.5))\n      wdth=expr;\n      name=chars; body name"
+ },
+ "gap": {
+  "signature": "gap(linespec,fill,A)",
+  "notes": "Gap with filled dots e.g.\ngap(down_ linewid/2,1); rlabel(+,v_1,-)\nA: chopped arrow between dots"
+ },
+ "arrowline": {
+  "signature": "arrowline(linespec)",
+  "notes": "line with midpoint arrowhead\ne.g. arrowline(up 1 dotted); llabel(,I_2)"
+ },
+ "ground": {
+  "signature": "ground(at position, T|stem length, N|F|S|L|P[A]|E, D|U|L|R|degrees)",
+  "notes": "      T=truncated stem; N=normal ground,\n      F=frame, S=signal, L=low-noise, P=protective,\n      E=European; PA=protective alternate\n      Down (default), Up, Left, Right, angle (deg)"
+ },
+ "antenna": {
+  "signature": "antenna(at position, T|stem length, A|L|T|S|D|P|F, U|D|L|R|degrees)",
+  "notes": "        arg2=T: truncate stem\n        arg3= A aerial; L loop, T triangle, S diamond,\n              D dipole, P phased, F fork;\n        up (default), down, left, right, angle (deg)"
+ },
+ "heatsink": {
+  "signature": " heatsink(at position, keys, U|D|L|R|degrees)",
+  "notes": "   keys: lgth=expr; hght=expr; fin=attributes;\n      base=attributes; fincount=expr;\nArg3: drawing direction (default: R)"
+ },
+ "adjust": {
+  "signature": "adjust(at position,keys)",
+  "notes": "Adjustment screw in a [] block\nkeys:\n size=expr;\n angle=degrees; slot angle\n slotwid=expr; slot width\n circle=attributes; shade, outline etc"
+ },
+ "switch": {
+  "signature": "switch(linespec,L|R,[O|C][D],L|B|D,attribs)",
+  "notes": "Wrapper for bswitch, lswitch, dswitch\nR=right orientation (default L=left)\nif arg4=blank or L:\narg3 = [O|C][D][K][A]\n  D = circle at contact and hinge (dD = hinge\n      only, uD = contact only)\n  K=closed switch;\n  A=arrowhead on switch blade;\n  O=opening arrow; C=closing arrow\nif arg4=B (button switch): arg3 = O|C\n  O=normally open; C=normally closed;\nif arg4=D: arg3 = same as for dswitch and\narg5 is arg4 of dswitch GC or GX"
+ },
+ "bswitch": {
+  "signature": "bswitch(linespec,L|R,chars)",
+  "notes": " pushbutton switch\nR=right orientation (default L=left)\nchars: O= normally open, C=normally closed"
+ },
+ "lswitch": {
+  "signature": "lswitch(linespec,L|R,chars)",
+  "notes": " knife switch\nR=right orientation (default L=left)\nchars=[O|C][[ud]D][K][A]\n  D = circle at contact and hinge (dD = hinge\n      only, uD = contact only)\n  K=closed switch;\n  A=arrowhead on switch blade;\n  O=opening arrow; C=closing arrow"
+ },
+ "dswitch": {
+  "signature": "dswitch(linespec, R, W[ud]B chars, attributes)",
+  "notes": "Comprehensive IEEE-IEC single-pole switch:\narg2=R: orient to the right of drawing dir\narg4 is a key-value sequence for the body of\nGC and GX options;\n  GC keys: diam, circle\n  GX keys: lgth, wdth, box, text\narg 3:\n  blank means WB by default\n  B=contact blade open\n  Bc=contact blade closed\n  Bm= mirror blade\n  Bo=contact blade more widely open\n  dB=contact blade to the right of direction\n  Cb = circuit breaker function (IEC S00219)\n  Co = contactor function (IEC S00218)\n  C = external operating mechanism\n  D = circle at contact and hinge (dD = hinge\n      only, uD = contact only)\n  DI = Disconnector; isolator (IEC S00288)\n  E = emergency button\n  EL = early close (or late open)\n  LE = late close (or early open)\n  F = fused\n  GC = disk control mechanism, attribs:\n   diam=expr; circle=circle attribs;\n  GX = box control mechanism, attribs:\n   lgth=expr;wdth=expr;box=box attr; text=char;\n  H = time delay closing\n  uH = time delay opening\n  HH = time delay opening and closing\n  K=vertical closing contact line\n    use WdBK for a normally-closed switch\n  L = limit\n  M = maintained (latched)\n  MM = momentary contact on make\n  MR = momentary contact on release\n  MMR = momentary contact on make and release\n  O = hand operation button\n  P = pushbutton\n  Pr[T|M] = proximity [touch-sensitive or\n      magnetically controlled]\n  R = time-delay operating arm\n  Sd = Switch-disconnector\n  Th = thermal control linkage\n  Tr = tripping\n  W = baseline with gap\n  Y = pull switch\n  Z = turn switch"
+ },
+ "amp": {
+  "signature": "amp(linespec,size, attributes)",
+  "notes": "Amplifier"
+ },
+ "integrator": {
+  "signature": "integrator(linespec,size,attributes)"
+ },
+ "opamp": {
+  "signature": "opamp(linespec, - label, + label, size|keys, chars)",
+  "notes": " keys= lgth=expr;\n       wdth=expr;\n       body=attributes;\n  drawn as a []:\n  defined positions:\n    W, N, E, S, Out, E1, E2, In1, In2\n  size: expr (default lgth equals wdth)\n  chars:\n    P: power connections V1,V2\n    R: labels at In1,In2 swapped\n    T: truncated point"
+ },
+ "dac": {
+  "signature": "dac(width,height,nIn,nN,nOut,nS)"
+ },
+ "adc": {
+  "signature": "adc(width,height,nIn,nN,nOut,nS)"
+ },
+ "diode": {
+  "signature": " diode(linespec, B|b|CR|D|F|G|L|LE[R]|P[R]|S|Sh|T|U|V|v|w|Z|z| chars,[R][E])",
+  "notes": "  Adding K to arg2 draws open arrowheads\n  Adding M draws a mid-arrowhead crossbar\n  Arg 3: R=reversed polarity, E=enclosure"
+ },
+ "m4gen_d": {
+  "signature": "m4gen_d(chars,[f][R][M][E])",
+  "notes": ":\n *This is an internal macro, subject to change*\n *General: [u|d] for shift, R for orientation*\n [u|d]A[c] arrowhead shifted up, down, or 0\n [u|d]F[c] arrowhead open-sided (Shockley)\n [u|d]B bar (gate) at arrowhead centre\n [u|d]BB long bar (gate) at arrowhead centre\n [u|d]C vertical bar at right of arrowhead\n    u: with limiter bar on left; d on right\n [u|d]E em_arrows out\n [u|d]F half arrowhead shifted\n G gate for scr(,B), label G\n rb current regulator bars\n H double-length vertical bars\n [u]L  left stem, uL = shortened\n M mid-arrow crossbar\n N thyristor gate at anode, label Ga\n [u|d]P em_arrows\n [u|d]Q[c] shifted left arrowhead [centerline]\n [u]R  right stem, uR = shortened\n S S-shape vertical bar\n T T-diode vertical bar\n W Thyristor gate from cathode, label G\n X varicap diode-capacitor\n [u|d]v varicap diode-capacitor curved plate\n Y bilateral core\n Z zener bar\n z zener bar angled\n zo zener bar outlined\narg 2: f= fill the arrowhead\n       M=arrowhead crossbar\n       R=right orientation\n       E=envelope flag"
+ },
+ "em_arrows": {
+  "signature": "em_arrows(type|keys,angle,length)",
+  "notes": "type=N|I|E [D|T]\n  N=nonionizing, I=ionizing, E=simple;\n  D=dot on arrow stem; T=anchor tail\nkeys: type=chars as above;\n      lgth=expr;\n      sep=expr; arrow separation\n      angle=degrees; absolute direction"
+ },
+ "thyristor": {
+  "signature": "thyristor(linespec, [SCR|SCS|SUS|SBS|IEC][chars])",
+  "notes": "Composite element in [ ] block\n(To place as two-terminal, see thyristor_t()).\n  SCR: silicon controlled rectifier (default)\n  SCS: silicon controlled switch\n  SUS: silicon unilateral switch\n  SBS: silicon bilateral switch\n  IEC: type IEC\nchars:\n  A: arrowhead\n  F: half arrowhead\n  B: bidirectional diode\n  E: adds envelope\n  H: perpendicular gate, endpoint G\n  N: anode gate, endpoint Ga\n  R=right orientation\n  U: centre line in diodes\n  V: perpendicular gate at arrowhead centre\n  K: use open arrowheads"
+ },
+ "thyristor_t": {
+  "signature": "thyristor_t(linespec, thyristor chars], label)",
+  "notes": "A wrapper to place thyristor(linespec,...)\nas a two-terminal element with arg3\nas label of the [] block (see also scr())"
+ },
+ "scr": {
+  "signature": "scr(linespec, [R][E], label)",
+  "notes": " and similar\nPlace thyristor as a two-term element with\narg 3 as label of the [] block"
+ },
+ "tgate": {
+  "signature": "tgate(linespec, [B][R|L])",
+  "notes": " Transmission gate\nB= box form\nL= left orientation"
+ },
+ "ptrans": {
+  "signature": "ptrans(linespec, [R|L])",
+  "notes": " Pass transistor\nL= left orientation"
+ },
+ "tline": {
+  "signature": "tline(linespec, wid, len)",
+  "notes": " Transmission line"
+ },
+ "Darlington": {
+  "signature": "Darlington(L|R, chars)",
+  "notes": "arg2:\n  E= envelope\n  P= p-type,\n  B1= internal base lead,\n  R1= Q1 bias resistor; E1= ebox,\n  R2= Q2 bias resistor; E2= ebox,\n  D= damper diode\n  Z= zener bias diode\nThis macro would be somewhat simpler if the\njoints had not been mitred (using Along_ and\nmitre_)"
+ },
+ "igbt": {
+  "signature": "igbt(linespec, L|R, [L][[d]D])",
+  "notes": "Arg 3: L = 2nd gate type, D = parallel diode,\ndD = dotted connections"
+ },
+ "Fe_fet": {
+  "signature": "Fe_fet(linespec,R,chars)",
+  "notes": " FET with\n superimposed ferroelectric symbol:\n arg1, arg2, arg3 are as for mosfet"
+ },
+ "dlabel": {
+  "signature": "dlabel(long,lateral,label,label,label,chars)",
+  "notes": "Labels for oblique or aligned elements\nlong, lateral: dispacement from center\n    with respect to drawing direction\nchars:\n  X displacement is from the centre of the last\n    line rather than the centre of the last []\n  L,R,A,B align labels ljust, rjust, above,\n    or below (absolute) respectively"
+ },
+ "eleminit_": {
+  "signature": " eleminit_(linespec, default length)",
+  "notes": "            compute element direction and length.\neleminit_ defines the position, length,\nand angle of two-terminal elements.  It calls\n            rpoint_ with its linespec or circuit-element\n            default. The rpoint_ macro draws the invisible\n            line determined by its argument, calculates the\n            length and angle, and gives the angle to the\n            point_ macro to set the rotation parameters used\n            by vec_ and rvec_."
+ },
+ "series_": {
+  "signature": "series_(elementspec, elementspec, ...)",
+  "notes": "Series combination in a [] block of elements\nwith shortened default length\nAn elementspec is of the form\n [Label:] element; [attributes]\nwhere an attribute is of the form\n [llabel(...);]|[rlabel(...);][b_current(...);]\nInternal points Start, End, and C are defined\nautomatically."
+ },
+ "reversed": {
+  "signature": "reversed(`macro name in quotes', macro args)",
+  "notes": "reverse polarity of two-terminal element"
+ },
+ "resized": {
+  "signature": "resized(factor,`macro name in quotes',args)",
+  "notes": "multiply element body size by factor"
+ },
+ "variable": {
+  "signature": "variable(`element', type, [+|-]angle, length, at position)",
+  "notes": "overlaid arrow or line on two-terminal element\nto show variablility:\ntype = [A|P|L|[u]N|[u]NN][C|S]\nA=arrow; P=preset; L=linear; N=nonlinear;\nNN=symmetric nonlinear, u changes direction;\nC=continuous; S=setpwise.\nIf arg3 begins with + or -, then the argument\n(typically -45) is relative to the current\ndrawing angle. If arg5 is blank the symbol\nis placed over the last []"
+ },
+ "NPDT": {
+  "signature": "NPDT(npoles,chars)",
+  "notes": " Double throw switch\nchars:\n  R = right orientation"
+ },
+ "relay": {
+  "signature": "relay(npoles,chars,attributes)",
+  "notes": "arg1: Number of poles (max 10)\nchars:\n  any of the relaycoil options and:\n  O = normally open\n  C = normally closed\n  P = three-position\n  none of above = double-throw (default)\n  L = drawn left (default)\n  R = drawn to right of drawing direction\n  Th = thermal"
+ },
+ "contacts": {
+  "signature": "contacts(npoles,chars)",
+  "notes": "chars:\n  P= three position\n  O|C= normally open, normally closed (default)\n  R= right orientation (default left)\n  I= open circles for contacts\n  T= T contacts\n  U= U contacts\n  D= dashed line across armatures"
+ },
+ "contact": {
+  "signature": "contact(chars [,R])",
+  "notes": " Relay contact switch\nArg 2 deprecated, kept for compatibility\nchars:\n O|C= normally open, normally closed (default)\n I= open dots for contacts\n X= filled dots\n P= three position\n R= right orientation (default left)\n T= T contacts\n U = line contact"
+ },
+ "relaycoil": {
+  "signature": "relaycoil(chars, wid, ht, U|D|L|R|degrees, attributes)",
+  "notes": "chars: (see IEC 60617 S00305 - S00319)\n X or default: external lines from A2 and B2\n AX external lines at positions A1,A3\n BX external lines at positions B1,B3\n NX no lines at positions A1,A2,A3,B1,B2,B3\n SO slow operating\n SOR slow operating and release\n SR slow release\n S  diagonal slash\n HS high speed\n NAC unaffected by AC current\n AC AC current\n ML mechanically latched\n MR mechanically resonant\n PC pulse counter\n PO polarized\n RM remanent\n RH remanent\n TH thermal\n EL electronic"
+ },
+ "reed": {
+  "signature": "reed(linespec,wid,ht,box attributes,[R][C])",
+  "notes": "Enclosed two-terminal reed contact;\nR=right orientation;\nC=closed;\ne.g. reed(,,dimen_/5,shaded \"lightgreen\""
+ },
+ "ccoax": {
+  "signature": "ccoax(at location,M|F,diameter,attributes)"
+ },
+ "tconn": {
+  "signature": "tconn(linespec, chars|keys, wid)",
+  "notes": "terminal connector with head in a [] block\nchars:\n  O=node (circle); OF=filled circle\n  > (default) | >> | < | << | A | AA | M\n  A or AA signify arc or double arc\n  M signifies male bar contact\n  arg3 is head width or circle diam\nkeys:\n  type=chars as above;\n  wdth=expr; head width;\n  lgth=expr; type M head length;\n  sep=expr; double head separation\n  head=attributes; except lgth, wdth"
+ },
+ "tbox": {
+  "signature": "tbox(text,wid,ht,<|>|<>,attributes)",
+  "notes": "Pointed terminal box.\ntext is placed at centre of rectangle in math mode\nunless it starts with a double quote or sprintf\narg4= > point on right end (default)\n      < point on left end; <> both ends\nDefaults: wid dimen_*2/3 ht dimen_/3\ntype= eg dotted outlined \"red\"\neg tbox(`$V_2$', 30pt__, 15pt__,,fill_(0.9) )"
+ },
+ "pconnex": {
+  "signature": "pconnex(R|L|U|D|degrees,chars,attributes)",
+  "notes": "arg1: drawing direction\nchars:\n R: right orientation\n M|F: male, female\n A[B]|AC: 115V 3-prong, B=box (default), C=circle\n P: PC connector\n D: 2-pin connector\n G[B]|GC: 3-pin, B=default, C=circle\n J: 110V 2-pin"
+ },
+ "Header": {
+  "signature": "Header(1|2,rows,wid,ht,type)",
+  "notes": " arg1: number of columns\n arg2: pins per column\n arg3,4: custom wid, ht\n arg5: eg fill_(0.9)"
+ },
+ "HeaderPin": {
+  "signature": "HeaderPin(location,type,Picname, n|e|s|w,length)"
+ },
+ "nport": {
+  "signature": "nport(box specs; other commands, nw,nn,ne,ns, space ratio,pin lgth,style,other commands)",
+  "notes": "Default is a standard-box twoport.  Args 2 to 5 are\nthe number of ports to be drawn on w, n, e, s sides.\nThe port pins are named by side, number, and by a or b pin,\ne.g. W1a, W1b, W2a, ... .  Arg 6 specifies the ratio of\nport width to interport space (default 2), and arg 7 is\nthe pin length.  Set arg 8 to N to omit the dots on\nthe port pins. Arguments 1 and 9 allow customizations"
+ },
+ "gyrator": {
+  "signature": "gyrator(box specs,space ratio,pin lgth,style)",
+  "notes": "Gyrator two-port wrapper for nport\ne.g. gyrator(ht boxwid invis,,0,N)"
+ },
+ "proximity": {
+  "signature": "proximity(linespec)"
+ },
+ "nullator": {
+  "signature": "nullator(linespec, wid, ht, attributes)"
+ },
+ "norator": {
+  "signature": "norator(linespec, wid, ht, attributes)"
+ },
+ "ACsymbol": {
+  "signature": "ACsymbol(at position, len, ht, [n:][A]U|D|L|R|degrees, attributes)",
+  "notes": " Arg4: drawing direction (default: current direction)\n Arg4 contains A: use arcs instead of sinusoid\n A convenience for drawing a stack of n 1-cycle\n sinusoids (default 1)\n e.g.  source; ACsymbol(at last [])"
+ },
+ "Deltasymbol": {
+  "signature": "Deltasymbol(at position, keys, U|D|L|R|degrees, attributes)",
+  "notes": " keys: size=expr;\n       type=C|O (default C for Closed, O means open);\n Arg3: drawing direction (default: Up)\n An O (not 0) in arg3 draws an open symbol"
+ },
+ "Ysymbol": {
+  "signature": "Ysymbol(at position, keys, U|D|L|R|degrees, attributes)",
+  "notes": " keys: size=expr; type=G[L] (grounded,\n   L puts the ground on the left);\n Arg3: drawing direction (default: Up)"
+ },
+ "Wyesymbol": {
+  "signature": "Wyesymbol(at position, keys, U|D|L|R|degrees)",
+  "notes": "Synonym for Ysymbol"
+ },
+ "DCsymbol": {
+  "signature": "DCsymbol(at position, len, ht, U|D|L|R|degrees, attributes)",
+  "notes": " Arg4: drawing direction (default: current direction)"
+ },
+ "speaker": {
+  "signature": "speaker(U|D|L|R|degrees, vert size, type, attributes)",
+  "notes": "type=H horn"
+ },
+ "bell": {
+  "signature": "bell(U|D|L|R|degrees, vert size, attributes)"
+ },
+ "microphone": {
+  "signature": "microphone(A|U|D|L|R|degrees, vert size, attributes)",
+  "notes": " Arg1= A, upright mic\n Thanks to Arnold Knott"
+ },
+ "buzzer": {
+  "signature": "buzzer(U|D|L|R|degrees, vert size,[C], attributes)"
+ },
+ "earphone": {
+  "signature": "earphone(U|D|L|R|degrees, size, [C][R], attributes)",
+  "notes": "earphone pair if arg3 contains C"
+ },
+ "sfgline": {
+  "signature": "sfgline(linespec, text,sfgabove|sfgbelow|ljust|rjust, attributes)",
+  "notes": "Draw a straight line with linespec, chopped by\nnode radius, with optional label"
+ },
+ "sfgnode": {
+  "signature": "sfgnode(at pos,text,above_,circle attributes)",
+  "notes": "Node: a white circle, possibly labelled. The\ndefault label position is inside if the\ndiameter is bigger than textht and textwid"
+ },
+ "sfgarc": {
+  "signature": "sfgarc(linespec,label,above_,cw|ccw,sfact, attributes)",
+  "notes": "An arc between nodes at the endpoints of the\nlinespec.  The resulting positions Start, End,\nC (arc center) and M (arc midpoint) are defined.\nThe fifth argument scales the arc height above\nits chord."
+ },
+ "sfgself": {
+  "signature": "sfgself(at position,U|D|L|R|degrees,label,above_,cw|ccw,sfact, [-> | <- | <->], attributes)",
+  "notes": "               A teardrop-shaped self-loop drawn at \"angle\"\n               degrees from \"positon\". The resulting Origin\n               and M (arc midpoint) are defined.  The sixth\n               argument scales the loop. The seventh puts\n               the arrowhead at the beginning, end, or both"
+ },
+ "winding": {
+  "signature": "winding(L|R,diam, pitch, nturns, core wid, core color)",
+  "notes": "The complete spline is drawn, then parts of it are\noverwritten with the background color (default\nwhite).  Arg 1 contains R for right-handed winding.\nArg 4 must be an integer.\nArg 6 must be compatible with the postprocessor."
+ },
+ "tstrip": {
+  "signature": "tstrip(U|D|L|R|degrees, n, chars)",
+  "notes": "Terminal strip\nn=integer number of terminals (default 4)\nchars:\n I invisible terminals\n C circle terminals (default)\n D dot terminals\n O omitted internal lines\n box=attributes;\n wid=val; total strip width\n ht=val; strip height"
+ },
+ "jack": {
+  "signature": "jack(U|D|L|R|degrees, chars [;keys])",
+  "notes": "Phone jack; arg1 sets drawing direction\nchars: A sequence of letters L, S, C, each\n  possibly followed by M, B, MB, or BM, e.g. LLMSBM\n L draws a long contac arm, M adds a Make contact,\n  B a Break contact, and MB or BM adds both\n S similarly draws a short contact\n C adds a central medium contact\nalso:\n X=bring aux contacts to external dots\n R=right jack orientation wrt to drawing direction\nkeys: dots=dot keys; (default circle=fill_(1))\n      arrowht=expr; (dimen_/8)\n      sleeve=attributes; e.g. shaded \"red\"\n      sleeveht=expr; (4.5*arrowht)\n      sleevewid=expr; (sleeveht/6)\n      armlen=expr; len of long armature (dimen_*.75)"
+ },
+ "m4jcontacts": {
+  "signature": "m4jcontacts(dna_, L|S|C, 1|-1, blank|n, armlen)"
+ },
+ "plug": {
+  "signature": "plug(U|D|L|R|degrees, chars)",
+  "notes": "Phone plug; arg1 sets drawing direction\nchars:\n 2|3= two|three conductor\n R= right orientation wrt drawing direction"
+ }
+}

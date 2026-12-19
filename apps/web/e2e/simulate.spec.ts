@@ -1026,3 +1026,30 @@ test("a caixa de acerto do elemento não se estica pelo valor oculto", async ({ 
   expect(v1.x + v1.width).toBeLessThan(r1.x + r1.width / 2);
   await expect(page.locator('.sim-figure text[style*="display"]')).toHaveCount(0);
 });
+
+// Ajuda no editor: o mouse sobre uma macro do libspice mostra a assinatura e
+// a explicação; o autocompletar oferece os subcircuitos com a mesma ajuda.
+test("o editor explica spice_sub2 ao passar o mouse e completa sp_", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const diac = examples.find((e) => e.id === "m4-sim-diac")!.source;
+  await openWith(page, diac, "light", "spice_sub2(X1");
+  const word = page.locator(".cm-content").getByText("spice_sub2", { exact: true }).first();
+  await word.hover();
+  const tip = page.locator(".cm-tooltip .cm-rpic-help");
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveAttribute("data-help", "spice_sub2");
+  await expect(tip.locator(".cm-rpic-help-sig")).toContainText("spice_sub2(name, subckt");
+  await expect(tip.locator("dt")).toHaveCount(3);
+  // a dica cabe na janela
+  const box = (await tip.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(1440);
+
+  await page.mouse.move(5, 5);
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type("\nsp_mot");
+  const option = page.locator(".cm-tooltip-autocomplete li", { hasText: "sp_motor" });
+  await expect(option).toBeVisible();
+  await expect(page.locator(".cm-completionInfo .cm-rpic-help")).toContainText("sp_motor r=1 l=1m");
+});
