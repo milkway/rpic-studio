@@ -40,6 +40,10 @@ async function openWith(
         JSON.stringify({ source: src, circuits: true, savedAt: new Date().toISOString() }),
       );
       localStorage.setItem("rpic:theme.v1", th);
+      // Um fonte com `$…$` no build sem matemática recarrega a página UMA vez
+      // (1,2 s depois) para trocar de build; quem já tem a preferência gravada
+      // abre direto no build certo — senão a recarga cai no meio do teste.
+      if (src.includes("$")) localStorage.setItem("rpic:math.v1", "1");
       localStorage.setItem("rpic:locale.v1", "en");
     },
     [source, theme] as const,
