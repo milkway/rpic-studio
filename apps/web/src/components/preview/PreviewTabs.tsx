@@ -141,6 +141,11 @@ export function PreviewTabs({
   // sobrevivem à troca de aba); só a figura dele desmonta quando oculto.
   const [simVisited, setSimVisited] = useState(false);
   if (tab === "simulate" && !simVisited) setSimVisited(true);
+  // Documento NOVO (exemplo, link, diagrama salvo — `docEpoch`): o painel
+  // Simular recomeça do zero (`key`), sem a figura, o gráfico e os probes do
+  // documento anterior. E, se o usuário já simulou nesta sessão, o novo roda
+  // sozinho ao aparecer; quem nunca simulou não baixa o wasm do dune à toa.
+  const simUsed = useRef(false);
   const toast = useToast();
   const { t, locale } = useI18n();
   const { dark } = useTheme();
@@ -238,6 +243,11 @@ export function PreviewTabs({
         {simVisited && (
           <div className={cn("h-full min-h-0", tab !== "simulate" && "hidden")}>
             <SimulatePanel
+              key={docEpoch}
+              autoRun={simUsed.current}
+              onRun={() => {
+                simUsed.current = true;
+              }}
               source={props.simSource ?? source}
               active={tab === "simulate"}
               tabs={tab === "simulate" ? tabsList : null}

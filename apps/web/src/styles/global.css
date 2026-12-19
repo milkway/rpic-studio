@@ -174,7 +174,10 @@ body {
 /* Probe por clique: rede LIGADA no gráfico fica na cor do traço dela
    (`--probe-color`, posto inline pelo SimFigure). Antes do .sim-hl: o realce
    do hover vence. */
-.sim-figure .sim-probe :is(path, line, polyline, polygon, circle, ellipse, rect) {
+/* Em todo realce de TRAÇO abaixo: os glifos de um rótulo composto (`$…$`,
+   um `<svg>` aninhado de caminhos PREENCHIDOS) ficam de fora — contorná-los
+   com traço largo os vira um borrão; eles mudam de cor pelo preenchimento. */
+.sim-figure .sim-probe :is(path, line, polyline, polygon, circle, ellipse, rect):not(svg svg *) {
   stroke: var(--probe-color);
   stroke-width: 2.5px;
   vector-effect: non-scaling-stroke;
@@ -275,23 +278,32 @@ body {
   stroke-dasharray: none;
 }
 /* Elemento com valor ALTERADO pelo slider: rótulo reescrito em itálico e
-   traço na cor de destaque. Antes do .sim-hl: o realce do hover vence. */
-.sim-figure .sim-altered text {
+   traço na cor de destaque. Antes do .sim-hl: o realce do hover vence.
+   Texto de `fill="none"` é o VALOR que o libspice.m4 guarda sem desenhar
+   (`"47" colored "none"`, no centro do elemento): recolori-lo o faria
+   aparecer por cima do símbolo. */
+.sim-figure .sim-altered text:not([fill="none"]) {
   fill: var(--color-accent);
   font-style: italic;
   font-weight: 600;
 }
-.sim-figure .sim-altered :is(path, line, polyline, polygon, circle, ellipse, rect) {
+.sim-figure .sim-altered :is(path, line, polyline, polygon, circle, ellipse, rect):not(svg svg *) {
   stroke: var(--color-accent);
   stroke-width: 1.75px;
   vector-effect: non-scaling-stroke;
 }
-.sim-figure .sim-hl :is(path, line, polyline, polygon, circle, ellipse, rect) {
+.sim-figure .sim-hl :is(path, line, polyline, polygon, circle, ellipse, rect):not(svg svg *) {
   stroke: var(--color-sim-highlight);
   stroke-width: 2.25px;
   vector-effect: non-scaling-stroke;
 }
-.sim-figure .sim-hl text {
+.sim-figure .sim-hl text:not([fill="none"]) {
+  fill: var(--color-sim-highlight);
+}
+.sim-figure .sim-altered svg svg path:not([fill="none"]) {
+  fill: var(--color-accent);
+}
+.sim-figure .sim-hl svg svg path:not([fill="none"]) {
   fill: var(--color-sim-highlight);
 }
 @media (prefers-reduced-motion: reduce) {
