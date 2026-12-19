@@ -3,7 +3,9 @@
 // (p/ `from N1.e`) e macros de circuito quando `copy "circuits"` está presente.
 import { type Completion, type CompletionContext, type CompletionResult } from "@codemirror/autocomplete";
 import { CIRCUIT_ELEMENTS } from "@/lib/circuitCatalog";
+import { entriesFor, type HelpEntry } from "@/lib/editorHelp";
 import { FILL_COLORS, STROKE_COLORS, XCOLOR_NAMES } from "@/lib/palette";
+import { helpContext, helpDom } from "./rpicHelp";
 
 function group(labels: string[], type: string, detail: string): Completion[] {
   return labels.map((label) => ({ label, type, detail }));
@@ -58,6 +60,42 @@ const CIRCUIT: Completion[] = CIRCUIT_ELEMENTS.map((e) => ({
   apply: `${e.id}(`,
 }));
 
+// Figura simulável / fonte m4: as macros do libspice, os subcircuitos `sp_`,
+// as formas de onda, os cartões SPICE, as funções e os elementos do
+// Circuit_macros — cada um com a mesma explicação da dica do mouse ao lado.
+const HELP_TYPE: Record<HelpEntry["kind"], [type: string, detail: string]> = {
+  libspice: ["function", "libspice"],
+  subckt: ["class", "subcircuit"],
+  wave: ["constant", "source value"],
+  card: ["keyword", "SPICE"],
+  function: ["function", "expression"],
+  cm: ["function", "Circuit_macros"],
+};
+
+function helpCompletion(entry: HelpEntry): Completion {
+  const [type, detail] = HELP_TYPE[entry.kind];
+  const call = entry.signature.startsWith(`${entry.name}(`);
+  return {
+    label: entry.name,
+    type,
+    detail,
+    apply: call ? `${entry.name}(` : entry.name,
+    info: () => helpDom(entry),
+    // abaixo das palavras do pic quando o prefixo casa com as duas
+    boost: -1,
+  };
+}
+
+const helpCache = new Map<string, Completion[]>();
+function helpCompletions(text: string): Completion[] {
+  const ctx = helpContext(text);
+  if (!ctx.m4 && !ctx.spice) return [];
+  const key = `${ctx.m4}-${ctx.spice}`;
+  let list = helpCache.get(key);
+  if (!list) helpCache.set(key, (list = entriesFor(ctx).map(helpCompletion)));
+  return list;
+}
+
 /** Fonte de completions (registrada via `autocompletion({ override })`). */
 export function rpicCompletions(context: CompletionContext): CompletionResult | null {
   const word = context.matchBefore(/[\w.]+/);
@@ -70,7 +108,7 @@ export function rpicCompletions(context: CompletionContext): CompletionResult | 
   const nameOpts: Completion[] = [...names].map((n) => ({ label: n, type: "variable", detail: "objeto" }));
 
   const circuitsOn = /copy\s+"circuits"/.test(text);
-  const options = [...STATIC, ...nameOpts, ...(circuitsOn ? CIRCUIT : [])];
+  const options = [...STATIC, ...nameOpts, ...(circuitsOn ? CIRCUIT : []), ...helpCompletions(text)];
 
   return { from: word ? word.from : context.pos, options, validFor: /^[\w.]*$/ };
 }
