@@ -8,10 +8,11 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { rpicCompletions } from "@/components/editor/rpicCompletions";
 import { helpAt, helpDom } from "@/components/editor/rpicHelp";
-import { HELP_ENTRIES, LIBSPICE_ENTRIES, SUBCKTS, helpFor, parseSubckts } from "@/lib/editorHelp";
+import { ELEMENT_ENTRIES, HELP_ENTRIES, LIBSPICE_ENTRIES, SUBCKTS, helpFor, parseSubckts } from "@/lib/editorHelp";
 import { examples } from "@/lib/examples";
 import { LIBSPICE_M4 } from "@/lib/libspice";
 import cmGenerated from "@/lib/cmHelp.generated.json";
+import prelude from "virtual:dune-prelude";
 // @ts-expect-error script .mjs sem tipos
 import { cmVersionDir, extractCmHelp } from "../../scripts/cm-help.mjs";
 
@@ -32,6 +33,22 @@ describe("catálogo", () => {
     const defined = [...LIBSPICE_M4.matchAll(/^define\(`(spice_[a-z0-9]+)'/gm)].map((m) => m[1]).sort();
     expect(LIBSPICE_ENTRIES.map((e) => e.name).sort()).toEqual(defined);
     for (const e of LIBSPICE_ENTRIES) expect(e.signature.startsWith(e.name), e.name).toBe(true);
+  });
+
+  it("toda macro pública do prelúdio do dune tem entrada, e nenhuma a mais", () => {
+    const defined = [...prelude.matchAll(/^define ([a-z][a-z0-9]*) /gm)].map((m) => m[1]).sort();
+    expect(defined).toContain("nmos3");
+    expect(ELEMENT_ENTRIES.map((e) => e.name).sort()).toEqual(defined);
+    for (const e of ELEMENT_ENTRIES) expect(e.signature.includes(`${e.name}(`), e.name).toBe(true);
+  });
+
+  it("um elemento da figura vale na figura em pic, não na fonte m4", () => {
+    const pic = { m4: false, spice: true };
+    expect(helpFor("nmos3", pic)?.kind).toBe("element");
+    expect(helpFor("bvsource", pic)?.signature).toBe('B1: bvsource(P, N, value, "text")');
+    expect(helpFor("resistor", M4)?.kind).toBe("cm");
+    expect(helpFor("nmos3", M4)).toBeNull();
+    expect(helpFor("resistor", { m4: false, spice: false })).toBeNull();
   });
 
   it("lê do libspice.sub os pinos, os parâmetros e o comentário", () => {
@@ -65,7 +82,7 @@ describe("catálogo", () => {
 describe("helpFor", () => {
   it("só vale numa figura simulável ou num fonte m4", () => {
     expect(helpFor("spice_elem", { m4: false, spice: true })).toBeNull();
-    expect(helpFor("resistor", { m4: false, spice: true })).toBeNull();
+    expect(helpFor("resistor", { m4: false, spice: true })?.kind).toBe("element");
     expect(helpFor("PULSE", { m4: false, spice: false })).toBeNull();
     expect(helpFor("PULSE", { m4: false, spice: true })?.kind).toBe("wave");
   });
@@ -105,10 +122,10 @@ describe("dica ao passar o mouse", () => {
     expect(hover(diac, "10m 20", 0)).toBeNull();
   });
 
-  it("num fonte pic com spice = 1: a função aleatória e o cartão, não o resistor nativo", () => {
+  it("num fonte pic com spice = 1: a função aleatória, o cartão e o resistor do prelúdio", () => {
     expect(hover(tolerance, "agauss(1k")?.entry.name).toBe("agauss");
     expect(hover(tolerance, ".tran")?.entry.name).toBe(".tran");
-    expect(hover(tolerance, "resistor(")).toBeNull();
+    expect(hover(tolerance, "resistor(")?.entry.kind).toBe("element");
   });
 
   it("num desenho comum não há dica", () => {

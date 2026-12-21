@@ -9,6 +9,7 @@ import { detectM4, detectSpice } from "@/lib/detect";
 import { helpFor, localized, type HelpContext, type HelpEntry, type HelpLocale } from "@/lib/editorHelp";
 
 const KIND: Record<HelpEntry["kind"], { en: string; pt: string }> = {
+  element: { en: "figure element · dune", pt: "elemento da figura · dune" },
   libspice: { en: "libspice.m4 · dune", pt: "libspice.m4 · dune" },
   subckt: { en: "subcircuit · libspice.sub", pt: "subcircuito · libspice.sub" },
   wave: { en: "source value", pt: "valor de fonte" },

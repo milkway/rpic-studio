@@ -64,6 +64,7 @@ const CIRCUIT: Completion[] = CIRCUIT_ELEMENTS.map((e) => ({
 // as formas de onda, os cartões SPICE, as funções e os elementos do
 // Circuit_macros — cada um com a mesma explicação da dica do mouse ao lado.
 const HELP_TYPE: Record<HelpEntry["kind"], [type: string, detail: string]> = {
+  element: ["function", "element"],
   libspice: ["function", "libspice"],
   subckt: ["class", "subcircuit"],
   wave: ["constant", "source value"],
@@ -74,7 +75,8 @@ const HELP_TYPE: Record<HelpEntry["kind"], [type: string, detail: string]> = {
 
 function helpCompletion(entry: HelpEntry): Completion {
   const [type, detail] = HELP_TYPE[entry.kind];
-  const call = entry.signature.startsWith(`${entry.name}(`);
+  // `R1: resistor(P, N, …)`: a chamada vem depois do rótulo
+  const call = entry.signature.includes(`${entry.name}(`);
   return {
     label: entry.name,
     type,

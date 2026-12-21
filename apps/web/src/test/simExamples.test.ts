@@ -31,7 +31,7 @@ function tran(run: ReturnType<typeof simulatePic>, name: string): Float64Array {
 const swing = (c: Float64Array) => Math.max(...c) - Math.min(...c);
 
 describe("exemplos simuláveis", () => {
-  it("há seis, e a etiqueta casa com a marca `spice = 1`", () => {
+  it("há sete, e a etiqueta casa com a marca `spice = 1`", () => {
     expect(sims.map((e) => e.id)).toEqual([
       "sim-rc",
       "sim-rlc",
@@ -39,6 +39,7 @@ describe("exemplos simuláveis", () => {
       "sim-bjt-amp",
       "sim-cmos-inverter",
       "sim-tolerance",
+      "sim-behavioural",
     ]);
     for (const ex of examples) expect(detectSpice(ex.source), ex.id).toBe(ex.tags.includes("simulate"));
   });

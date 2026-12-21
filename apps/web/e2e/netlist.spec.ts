@@ -34,12 +34,12 @@ test("uma netlist SPICE vira a figura do editor", async ({ page }) => {
 
 test("um cartão que a figura não leva é apontado pela linha", async ({ page }) => {
   await page.getByTestId("netlist-button").click();
-  await page.getByTestId("netlist-text").fill("t\nB1 a 0 V=1\nR1 a 0 1k\n.end\n");
+  await page.getByTestId("netlist-text").fill("t\nU1 a 0 V=1\nR1 a 0 1k\n.end\n");
   await page.getByTestId("netlist-draw").click();
 
   const problem = page.getByTestId("netlist-problem");
   await expect(problem).toBeVisible({ timeout: 30_000 });
   await expect(problem).toContainText("line 2");
   // o diálogo continua aberto, com a netlist
-  await expect(page.getByTestId("netlist-text")).toHaveValue(/B1 a 0/);
+  await expect(page.getByTestId("netlist-text")).toHaveValue(/U1 a 0/);
 });
