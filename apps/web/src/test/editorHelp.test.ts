@@ -8,6 +8,7 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { rpicCompletions } from "@/components/editor/rpicCompletions";
 import { helpAt, helpDom } from "@/components/editor/rpicHelp";
+import { argsOf, insertionOf } from "@/components/editor/ReferencePanel";
 import { ELEMENT_ENTRIES, HELP_ENTRIES, LIBSPICE_ENTRIES, SUBCKTS, helpFor, parseSubckts } from "@/lib/editorHelp";
 import { examples } from "@/lib/examples";
 import { LIBSPICE_M4 } from "@/lib/libspice";
@@ -40,6 +41,14 @@ describe("catálogo", () => {
     expect(defined).toContain("nmos3");
     expect(ELEMENT_ENTRIES.map((e) => e.name).sort()).toEqual(defined);
     for (const e of ELEMENT_ENTRIES) expect(e.signature.includes(`${e.name}(`), e.name).toBe(true);
+  });
+
+  it("a lista da Referência mostra os argumentos depois do nome, com ou sem rótulo", () => {
+    const pic = { m4: false, spice: true };
+    expect(argsOf(helpFor("resistor", pic)!)).toBe('(P, N, value, "text")');
+    expect(argsOf(helpFor("PULSE", pic)!)).toBe("(v1 v2 td tr tf pw per np)");
+    expect(argsOf(helpFor(".tran", pic)!)).not.toContain("tran");
+    expect(insertionOf(helpFor("subckt3", pic)!)).toBe("subckt3(");
   });
 
   it("um elemento da figura vale na figura em pic, não na fonte m4", () => {

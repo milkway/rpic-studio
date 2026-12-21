@@ -25,10 +25,17 @@ const KIND_KEY: Record<HelpKind, MessageKey> = {
 };
 const ORDER: HelpKind[] = ["element", "libspice", "subckt", "cm", "wave", "card", "function"];
 
+/** O que vem depois do nome na lista: os argumentos da chamada. Num elemento
+ *  da figura a assinatura começa pelo rótulo (`R1: resistor(P, N, …)`). */
+export function argsOf(entry: HelpEntry): string {
+  const at = entry.signature.indexOf(entry.name);
+  return at < 0 ? "" : entry.signature.slice(at + entry.name.length);
+}
+
 /** O que o botão Inserir escreve: o exemplo, se houver; senão a chamada. */
 export function insertionOf(entry: HelpEntry): string {
   if (entry.example) return entry.example;
-  return entry.signature.startsWith(`${entry.name}(`) ? `${entry.name}(` : entry.name;
+  return entry.signature.includes(`${entry.name}(`) ? `${entry.name}(` : entry.name;
 }
 
 /** Referência navegável do que uma figura simulável escreve: as macros do
@@ -122,7 +129,7 @@ export function ReferencePanel({ context, onInsert }: ReferencePanelProps) {
                 >
                   <span className="shrink-0 font-mono text-[12px] font-semibold text-(--color-text)">{e.name}</span>
                   <span className="min-w-0 truncate font-mono text-[10.5px] text-(--color-text-muted)">
-                    {e.signature === e.name ? "" : e.signature.slice(e.name.length)}
+                    {argsOf(e)}
                   </span>
                 </button>
                 {isOpen && (
