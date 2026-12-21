@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { BookOpen, ChevronDown, Copy, Eraser, SlidersHorizontal } from "lucide-react";
+import { BookOpen, ChevronDown, CircuitBoard, Copy, Eraser, SlidersHorizontal } from "lucide-react";
 import { cn } from "@rpic/design-system";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { CodePane, type CodePaneHandle } from "@/components/editor/CodePane";
@@ -9,6 +9,7 @@ import { EditorToolbar } from "@/components/editor/EditorToolbar";
 import { DiagnosticsPanel } from "@/components/preview/DiagnosticsPanel";
 import { PreviewTabs } from "@/components/preview/PreviewTabs";
 import { SaveDialog } from "@/components/dialogs/SaveDialog";
+import { NetlistDialog } from "@/components/dialogs/NetlistDialog";
 import { DefaultsBar } from "@/components/editor/DefaultsBar";
 import { CircuitPalette } from "@/components/editor/CircuitPalette";
 import { ReferencePanel } from "@/components/editor/ReferencePanel";
@@ -91,6 +92,7 @@ export function EditorPage() {
   const [layout, setLayout] = useState(() => loadSettings().layout);
   const [split, setSplit] = useState(0.42);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [netlistOpen, setNetlistOpen] = useState(false);
   const [defaultsOpen, setDefaultsOpen] = useState(false);
   const [canvas, setCanvas] = useState<CanvasSettings>(loadCanvasSettings);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -376,6 +378,15 @@ export function EditorPage() {
         open={saveOpen}
         onOpenChange={setSaveOpen}
       />
+      <NetlistDialog
+        open={netlistOpen}
+        onOpenChange={setNetlistOpen}
+        onDrawn={(pic) => {
+          setDoc({ source: pic });
+          setDocEpoch((n) => n + 1);
+          toast(t("netlist.done"));
+        }}
+      />
       <div
         ref={containerRef}
         className="grid h-full min-h-0"
@@ -423,6 +434,18 @@ export function EditorPage() {
                 ))}
               </DropdownContent>
             </DropdownMenu>
+            <Tip label={t("netlist.tip")}>
+              <Button
+                variant="ink-ghost"
+                size="sm"
+                data-testid="netlist-button"
+                onClick={() => setNetlistOpen(true)}
+                className="shrink-0 whitespace-nowrap"
+              >
+                <CircuitBoard size={13} />
+                <span className="max-sm:hidden">{t("netlist.button")}</span>
+              </Button>
+            </Tip>
             {m4 ? (
               <Tip label={t("m4.badgeTip")}>
                 <span
