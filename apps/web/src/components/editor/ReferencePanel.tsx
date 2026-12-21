@@ -15,6 +15,7 @@ interface ReferencePanelProps {
 }
 
 const KIND_KEY: Record<HelpKind, MessageKey> = {
+  element: "reference.kind.element",
   libspice: "reference.kind.libspice",
   subckt: "reference.kind.subckt",
   cm: "reference.kind.cm",
@@ -22,7 +23,7 @@ const KIND_KEY: Record<HelpKind, MessageKey> = {
   card: "reference.kind.card",
   function: "reference.kind.function",
 };
-const ORDER: HelpKind[] = ["libspice", "subckt", "cm", "wave", "card", "function"];
+const ORDER: HelpKind[] = ["element", "libspice", "subckt", "cm", "wave", "card", "function"];
 
 /** O que o botão Inserir escreve: o exemplo, se houver; senão a chamada. */
 export function insertionOf(entry: HelpEntry): string {

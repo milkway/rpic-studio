@@ -791,6 +791,41 @@ dot at Vin; dot at Vout
 .PE`,
   },
   {
+    id: "sim-behavioural",
+    title: {
+      en: "B card: absolute value (simulate)",
+      pt: "Cartão B: valor absoluto (simular)",
+    },
+    description: {
+      en: "A B source whose voltage is an expression of a node voltage, abs(v(In)), then smoothed by an RC.",
+      pt: "Uma fonte B cuja tensão é uma expressão de uma tensão de nó, abs(v(In)), depois alisada por um RC.",
+    },
+    tags: ["circuits", "simulate"],
+    circuits: true,
+    source: `.PS
+# An ideal full-wave rectifier with a behavioural source (a B card): the
+# voltage of B1 is an expression of the node voltages, here the absolute
+# value of the input. R2 and C1 smooth it.
+spice = 1
+In:   (0.5,1.6)
+Rect: (4.4,1.6)
+Out:  (6.2,1.6)
+
+V1: acsource(In, (In.x,0), SIN(0 5 60))
+R1: resistor((1.9,1.6), (1.9,0), 10k)
+B1: bvsource(Rect, (Rect.x,0), V=abs(v(In)))
+R2: resistor(Rect, Out, 1k)
+C1: capacitor(Out, (Out.x,0), 10u)
+line from In to R1.P
+line from V1.N to C1.N
+dot at R1.N; dot at B1.N
+"In" above at In + (0,0.05)
+"Out" above at Out + (0,0.05)
+ground((In.x,0))
+.tran 0.1m 50m
+.PE`,
+  },
+  {
     id: "m4-sim-rc",
     title: { en: "Circuit_macros figure that simulates (m4)", pt: "Figura do Circuit_macros que simula (m4)" },
     description: {

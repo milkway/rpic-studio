@@ -17,7 +17,7 @@ import cmGenerated from "./cmHelp.generated.json";
 export type HelpLocale = "en" | "pt";
 type L = { en: string; pt: string };
 
-export type HelpKind = "libspice" | "subckt" | "wave" | "card" | "function" | "cm";
+export type HelpKind = "element" | "libspice" | "subckt" | "wave" | "card" | "function" | "cm";
 
 export interface HelpEntry {
   name: string;
@@ -54,6 +54,480 @@ export const EXPRESSIONS_URL = "https://milkway.github.io/dune/expressions/";
 export function localized(text: L | string, locale: HelpLocale): string {
   return typeof text === "string" ? text : text[locale];
 }
+
+// ------------------------------------------------- elementos da figura (pic)
+// As macros do prelúdio do dune (`spice.pic`): o que uma figura em pic
+// marcada `spice = 1` escreve para pôr um elemento. `editorHelp.test.ts`
+// confere que toda macro pública do prelúdio tem entrada (e nenhuma a mais).
+
+const DISPLAY: [string, L] = [
+  '"text"',
+  {
+    en: "optional: a text drawn in place of the value",
+    pt: "opcional: um texto desenhado no lugar do valor",
+  },
+];
+const TWO_POINTS: [string, L] = [
+  "P, N",
+  {
+    en: "the two ends; P is the first node of the card",
+    pt: "as duas pontas; P é o primeiro nó do cartão",
+  },
+];
+const CENTRE: [string, L] = [
+  "at",
+  { en: "where the symbol's centre goes", pt: "onde fica o centro do símbolo" },
+];
+const MODEL: [string, L] = [
+  "model",
+  {
+    en: "the name of a .model card, then its parameters",
+    pt: "o nome de um cartão .model, depois os parâmetros",
+  },
+];
+
+function two(
+  name: string,
+  card: string,
+  value: L,
+  en: string,
+  pt: string,
+  example: string,
+): HelpEntry {
+  return {
+    name,
+    kind: "element",
+    signature: `${card}1: ${name}(P, N, value, "text")`,
+    text: {
+      en: `${en} The pins are ${card}1.P and ${card}1.N.`,
+      pt: `${pt} Os pinos são ${card}1.P e ${card}1.N.`,
+    },
+    args: [TWO_POINTS, ["value", value], DISPLAY],
+    example,
+  };
+}
+
+function centred(
+  name: string,
+  card: string,
+  pins: string,
+  en: string,
+  pt: string,
+  example: string,
+): HelpEntry {
+  return {
+    name,
+    kind: "element",
+    signature: `${card}1: ${name}(at, model, "text")`,
+    text: {
+      en: `${en} The pins are ${pins}, in the order of the card.`,
+      pt: `${pt} Os pinos são ${pins}, na ordem do cartão.`,
+    },
+    args: [CENTRE, MODEL, DISPLAY],
+    example,
+  };
+}
+
+const VALUE: L = { en: "the value, as the card takes it", pt: "o valor, como o cartão o recebe" };
+const SOURCE_VALUE: L = {
+  en: "DC and AC values or a waveform: DC 5, AC 1, PULSE(…), SIN(…)",
+  pt: "valores DC e AC ou uma forma de onda: DC 5, AC 1, PULSE(…), SIN(…)",
+};
+
+const ELEMENTS: HelpEntry[] = [
+  two("resistor", "R", VALUE, "A resistor.", "Um resistor.", "R1: resistor(A, B, 10k)"),
+  two("capacitor", "C", VALUE, "A capacitor.", "Um capacitor.", "C1: capacitor(A, B, 1u)"),
+  two("inductor", "L", VALUE, "An inductor.", "Um indutor.", "L1: inductor(A, B, 10m)"),
+  two(
+    "diode",
+    "D",
+    { en: "the name of a .model card", pt: "o nome de um cartão .model" },
+    "A diode: P is the anode.",
+    "Um diodo: P é o anodo.",
+    "D1: diode(A, B, DMOD)",
+  ),
+  two(
+    "vsource",
+    "V",
+    SOURCE_VALUE,
+    "A voltage source, the + toward P.",
+    "Uma fonte de tensão, o + do lado de P.",
+    "V1: vsource(A, (A.x,0), DC 5)",
+  ),
+  two(
+    "acsource",
+    "V",
+    SOURCE_VALUE,
+    "A voltage source drawn with a sine.",
+    "Uma fonte de tensão desenhada com uma senoide.",
+    "V1: acsource(A, (A.x,0), SIN(0 1 1k))",
+  ),
+  two(
+    "battery",
+    "V",
+    SOURCE_VALUE,
+    "A voltage source drawn as a battery, the long plate toward P.",
+    "Uma fonte de tensão desenhada como bateria, a placa longa do lado de P.",
+    "V1: battery(A, (A.x,0), DC 9)",
+  ),
+  two(
+    "isource",
+    "I",
+    SOURCE_VALUE,
+    "A current source: the current goes from P to N through it.",
+    "Uma fonte de corrente: a corrente vai de P a N por dentro dela.",
+    "I1: isource(A, (A.x,0), DC 1m)",
+  ),
+  {
+    name: "vcvs",
+    kind: "element",
+    signature: "E1: vcvs(P, N, Cp, Cn, gain)",
+    text: {
+      en: "A voltage source controlled by a voltage. Cp and Cn are drawn as two small terminals with their signs: wire the controlling nodes to them.",
+      pt: "Uma fonte de tensão controlada por tensão. Cp e Cn são desenhados como dois pequenos terminais com os sinais: ligue neles os nós de controle.",
+    },
+    args: [
+      TWO_POINTS,
+      [
+        "Cp, Cn",
+        { en: "where the controlling pair is drawn", pt: "onde o par de controle é desenhado" },
+      ],
+      ["gain", { en: "the gain", pt: "o ganho" }],
+    ],
+    example: "E1: vcvs(A, (A.x,0), (A.x-0.8,0.7), (A.x-0.8,0.3), 10)",
+  },
+  {
+    name: "vccs",
+    kind: "element",
+    signature: "G1: vccs(P, N, Cp, Cn, gain)",
+    text: {
+      en: "A current source controlled by a voltage; the controlling pair as in vcvs.",
+      pt: "Uma fonte de corrente controlada por tensão; o par de controle como em vcvs.",
+    },
+    args: [
+      TWO_POINTS,
+      [
+        "Cp, Cn",
+        { en: "where the controlling pair is drawn", pt: "onde o par de controle é desenhado" },
+      ],
+      ["gain", { en: "the transconductance", pt: "a transcondutância" }],
+    ],
+    example: "G1: vccs(A, (A.x,0), (A.x-0.8,0.7), (A.x-0.8,0.3), 1m)",
+  },
+  two(
+    "cccs",
+    "F",
+    {
+      en: "the controlling voltage source and the gain: V1 10",
+      pt: "a fonte de tensão de controle e o ganho: V1 10",
+    },
+    "A current source controlled by the current through a voltage source.",
+    "Uma fonte de corrente controlada pela corrente de uma fonte de tensão.",
+    "F1: cccs(A, (A.x,0), V1 10)",
+  ),
+  two(
+    "ccvs",
+    "H",
+    {
+      en: "the controlling voltage source and the gain: V1 1k",
+      pt: "a fonte de tensão de controle e o ganho: V1 1k",
+    },
+    "A voltage source controlled by the current through a voltage source.",
+    "Uma fonte de tensão controlada pela corrente de uma fonte de tensão.",
+    "H1: ccvs(A, (A.x,0), V1 1k)",
+  ),
+  two(
+    "bvsource",
+    "B",
+    { en: "V=expression, as the card takes it", pt: "V=expressão, como o cartão a recebe" },
+    "A behavioural voltage source: its voltage is an expression of node voltages and branch currents.",
+    "Uma fonte de tensão comportamental: a tensão é uma expressão de tensões de nó e correntes de ramo.",
+    "B1: bvsource(A, (A.x,0), V=v(In)*v(In))",
+  ),
+  two(
+    "bisource",
+    "B",
+    { en: "I=expression, as the card takes it", pt: "I=expressão, como o cartão a recebe" },
+    "A behavioural current source: its current is an expression of node voltages and branch currents.",
+    "Uma fonte de corrente comportamental: a corrente é uma expressão de tensões de nó e correntes de ramo.",
+    "B1: bisource(A, (A.x,0), I=1m*v(In))",
+  ),
+  {
+    name: "coupling",
+    kind: "element",
+    signature: "K1: coupling(L1, L2, k)",
+    text: {
+      en: "The mutual inductance of two inductors drawn earlier: an arch between the coils. It has no pins.",
+      pt: "A indutância mútua de dois indutores já desenhados: um arco entre as bobinas. Não tem pinos.",
+    },
+    args: [
+      ["L1, L2", { en: "the names of the two inductors", pt: "os nomes dos dois indutores" }],
+      ["k", { en: "the coupling coefficient", pt: "o coeficiente de acoplamento" }],
+    ],
+    example: "K1: coupling(L1, L2, 0.99)",
+  },
+  {
+    name: "switch",
+    kind: "element",
+    signature: "S1: switch(P, N, model)",
+    text: {
+      en: "A switch controlled by a voltage. The controlling pair is S1.Cp and S1.Cn, two terminals at the left of the P to N direction.",
+      pt: "Uma chave controlada por tensão. O par de controle é S1.Cp e S1.Cn, dois terminais à esquerda do sentido de P para N.",
+    },
+    args: [
+      TWO_POINTS,
+      ["model", { en: "the name of a .model card (sw)", pt: "o nome de um cartão .model (sw)" }],
+    ],
+    example: "S1: switch(A, B, SMOD)",
+  },
+  {
+    name: "cswitch",
+    kind: "element",
+    signature: "W1: cswitch(P, N, Vctl model)",
+    text: {
+      en: "A switch controlled by the current through a voltage source.",
+      pt: "Uma chave controlada pela corrente de uma fonte de tensão.",
+    },
+    args: [
+      TWO_POINTS,
+      [
+        "Vctl model",
+        {
+          en: "the controlling voltage source and the name of a .model card (csw)",
+          pt: "a fonte de tensão de controle e o nome de um cartão .model (csw)",
+        },
+      ],
+    ],
+    example: "W1: cswitch(A, B, V1 WMOD)",
+  },
+  centred(
+    "npn",
+    "Q",
+    "Q1.C, Q1.B, Q1.E",
+    "An NPN transistor: base at the left, collector up.",
+    "Um transistor NPN: base à esquerda, coletor para cima.",
+    "Q1: npn((2,1), QMOD)",
+  ),
+  centred(
+    "pnp",
+    "Q",
+    "Q1.C, Q1.B, Q1.E",
+    "A PNP transistor: base at the left, collector up.",
+    "Um transistor PNP: base à esquerda, coletor para cima.",
+    "Q1: pnp((2,1), QMOD)",
+  ),
+  centred(
+    "npn4",
+    "Q",
+    "Q1.C, Q1.B, Q1.E, Q1.S",
+    "An NPN transistor with its substrate as a fourth pin.",
+    "Um transistor NPN com o substrato como quarto pino.",
+    "Q1: npn4((2,1), QMOD)",
+  ),
+  centred(
+    "pnp4",
+    "Q",
+    "Q1.C, Q1.B, Q1.E, Q1.S",
+    "A PNP transistor with its substrate as a fourth pin.",
+    "Um transistor PNP com o substrato como quarto pino.",
+    "Q1: pnp4((2,1), QMOD)",
+  ),
+  centred(
+    "nmos",
+    "M",
+    "M1.D, M1.G, M1.S, M1.B",
+    "An NMOS transistor: gate at the left, drain up. The body is drawn tied to the source.",
+    "Um transistor NMOS: porta à esquerda, dreno para cima. O corpo é desenhado ligado à fonte.",
+    "M1: nmos((2,1), NMOD W=4u L=1u)",
+  ),
+  centred(
+    "pmos",
+    "M",
+    "M1.D, M1.G, M1.S, M1.B",
+    "A PMOS transistor: gate at the left, source up. The body is drawn tied to the source.",
+    "Um transistor PMOS: porta à esquerda, fonte para cima. O corpo é desenhado ligado à fonte.",
+    "M1: pmos((2,2), PMOD W=8u L=1u)",
+  ),
+  centred(
+    "nmos4",
+    "M",
+    "M1.D, M1.G, M1.S, M1.B",
+    "An NMOS transistor with the body as a pin of its own, at the right.",
+    "Um transistor NMOS com o corpo como pino próprio, à direita.",
+    "M1: nmos4((2,1), NMOD W=4u L=1u)",
+  ),
+  centred(
+    "pmos4",
+    "M",
+    "M1.D, M1.G, M1.S, M1.B",
+    "A PMOS transistor with the body as a pin of its own, at the right.",
+    "Um transistor PMOS com o corpo como pino próprio, à direita.",
+    "M1: pmos4((2,2), PMOD W=8u L=1u)",
+  ),
+  centred(
+    "nmos3",
+    "M",
+    "M1.D, M1.G, M1.S",
+    "An N-channel MOSFET of three nodes, with no body pin: the power device of a vdmos model.",
+    "Um MOSFET de canal N de três nós, sem pino de corpo: o dispositivo de potência de um modelo vdmos.",
+    "M1: nmos3((2,1), PWR)",
+  ),
+  centred(
+    "pmos3",
+    "M",
+    "M1.D, M1.G, M1.S",
+    "A P-channel MOSFET of three nodes, with no body pin: the power device of a vdmos model.",
+    "Um MOSFET de canal P de três nós, sem pino de corpo: o dispositivo de potência de um modelo vdmos.",
+    "M1: pmos3((2,2), PWR)",
+  ),
+  centred(
+    "njfet",
+    "J",
+    "J1.D, J1.G, J1.S",
+    "An N-channel JFET: gate at the left, drain up.",
+    "Um JFET de canal N: porta à esquerda, dreno para cima.",
+    "J1: njfet((2,1), JMOD)",
+  ),
+  centred(
+    "pjfet",
+    "J",
+    "J1.D, J1.G, J1.S",
+    "A P-channel JFET: gate at the left, drain up.",
+    "Um JFET de canal P: porta à esquerda, dreno para cima.",
+    "J1: pjfet((2,1), JMOD)",
+  ),
+  centred(
+    "nmes",
+    "Z",
+    "Z1.D, Z1.G, Z1.S",
+    "An N-channel MESFET: gate at the left, drain up.",
+    "Um MESFET de canal N: porta à esquerda, dreno para cima.",
+    "Z1: nmes((2,1), ZMOD)",
+  ),
+  centred(
+    "pmes",
+    "Z",
+    "Z1.D, Z1.G, Z1.S",
+    "A P-channel MESFET: gate at the left, drain up.",
+    "Um MESFET de canal P: porta à esquerda, dreno para cima.",
+    "Z1: pmes((2,1), ZMOD)",
+  ),
+  {
+    name: "opamp",
+    kind: "element",
+    signature: 'X1: opamp(at, subckt, "text")',
+    text: {
+      en: "An operational amplifier as an instance of a subcircuit of three nodes. The pins are X1.Inp, X1.Inm and X1.Out, in the order of the .subckt line.",
+      pt: "Um amplificador operacional como instância de um subcircuito de três nós. Os pinos são X1.Inp, X1.Inm e X1.Out, na ordem da linha .subckt.",
+    },
+    args: [
+      CENTRE,
+      [
+        "subckt",
+        { en: "the name of a .subckt with three nodes", pt: "o nome de um .subckt de três nós" },
+      ],
+      DISPLAY,
+    ],
+    example: "X1: opamp((2,1), OPAMP)",
+  },
+  {
+    name: "subckt1",
+    kind: "element",
+    signature: 'X1: subckt1(P1, name, "text")',
+    text: {
+      en: "An instance of a subcircuit of one node (a load, a termination): a box at the right of its point.",
+      pt: "Uma instância de um subcircuito de um nó (uma carga, uma terminação): uma caixa à direita do ponto.",
+    },
+    args: [
+      ["P1", { en: "where the pin is", pt: "onde fica o pino" }],
+      [
+        "name",
+        {
+          en: "the name of the .subckt, then its parameters",
+          pt: "o nome do .subckt, depois os parâmetros",
+        },
+      ],
+      DISPLAY,
+    ],
+    example: "X1: subckt1(A, LOAD)",
+  },
+  ...[2, 3, 4, 5, 6, 7].map((n): HelpEntry => {
+    const pins = Array.from({ length: n }, (_, i) => `P${i + 1}`).join(", ");
+    return {
+      name: `subckt${n}`,
+      kind: "element",
+      signature: `X1: subckt${n}(${pins}, name, "text")`,
+      text: {
+        en: `An instance of a subcircuit of ${n} nodes: the box spanned by the points, each pin with its number. The pins are X1.P1 … X1.P${n}, in the order of the .subckt line.`,
+        pt: `Uma instância de um subcircuito de ${n} nós: a caixa que os pontos abrangem, cada pino com seu número. Os pinos são X1.P1 … X1.P${n}, na ordem da linha .subckt.`,
+      },
+      args: [
+        [
+          pins,
+          {
+            en: "where the pins are, on the outline of the box",
+            pt: "onde ficam os pinos, no contorno da caixa",
+          },
+        ],
+        [
+          "name",
+          {
+            en: "the name of the .subckt, then its parameters",
+            pt: "o nome do .subckt, depois os parâmetros",
+          },
+        ],
+        DISPLAY,
+      ],
+    };
+  }),
+  {
+    name: "tline",
+    kind: "element",
+    signature: "T1: tline(P1, N1, P2, N2, value)",
+    text: {
+      en: "A lossless transmission line between two ports. The pins are T1.P1, T1.N1, T1.P2 and T1.N2.",
+      pt: "Uma linha de transmissão sem perdas entre duas portas. Os pinos são T1.P1, T1.N1, T1.P2 e T1.N2.",
+    },
+    args: [
+      ["P1, N1", { en: "the + and − of port 1", pt: "o + e o − da porta 1" }],
+      ["P2, N2", { en: "the + and − of port 2", pt: "o + e o − da porta 2" }],
+      ["value", { en: "Z0=50 TD=1n", pt: "Z0=50 TD=1n" }],
+    ],
+    example: "T1: tline(A, (A.x,0), B, (B.x,0), Z0=50 TD=1n)",
+  },
+  {
+    name: "ltraline",
+    kind: "element",
+    signature: "O1: ltraline(P1, N1, P2, N2, model)",
+    text: {
+      en: "A lossy transmission line between two ports (an O card; named Y1, a Y card). The pins are as in tline.",
+      pt: "Uma linha de transmissão com perdas entre duas portas (cartão O; com o nome Y1, cartão Y). Os pinos são os de tline.",
+    },
+    args: [
+      ["P1, N1", { en: "the + and − of port 1", pt: "o + e o − da porta 1" }],
+      ["P2, N2", { en: "the + and − of port 2", pt: "o + e o − da porta 2" }],
+      [
+        "model",
+        {
+          en: "the name of a .model card (ltra, txl)",
+          pt: "o nome de um cartão .model (ltra, txl)",
+        },
+      ],
+    ],
+    example: "O1: ltraline(A, (A.x,0), B, (B.x,0), LMOD)",
+  },
+  {
+    name: "ground",
+    kind: "element",
+    signature: "ground(at)",
+    text: {
+      en: "The ground symbol: what is wired to its point is node 0.",
+      pt: "O símbolo de terra: o que se liga ao ponto dele é o nó 0.",
+    },
+    args: [["at", { en: "the point that becomes node 0", pt: "o ponto que vira o nó 0" }]],
+    example: "ground((1,0))",
+  },
+];
 
 // ---------------------------------------------------------------- libspice.m4
 
@@ -833,9 +1307,11 @@ const CM_ENTRIES: HelpEntry[] = [
 // -------------------------------------------------------------------- consulta
 
 export const LIBSPICE_ENTRIES = LIBSPICE;
-export const HELP_ENTRIES: HelpEntry[] = [...LIBSPICE, ...SUBCKT_ENTRIES, ...WAVES, ...CARDS, ...FUNCTIONS, ...CM_ENTRIES];
+export const ELEMENT_ENTRIES = ELEMENTS;
+export const HELP_ENTRIES: HelpEntry[] = [...ELEMENTS, ...LIBSPICE, ...SUBCKT_ENTRIES, ...WAVES, ...CARDS, ...FUNCTIONS, ...CM_ENTRIES];
 
 const BY_KIND = (kind: HelpKind) => new Map(HELP_ENTRIES.filter((e) => e.kind === kind).map((e) => [e.name, e]));
+const elements = BY_KIND("element");
 const libspice = BY_KIND("libspice");
 const subckt = BY_KIND("subckt");
 const cm = BY_KIND("cm");
@@ -846,7 +1322,12 @@ const CARD_ALIAS: Record<string, string> = { ".meas": ".measure", ".fourier": ".
 
 /** As famílias que valem no contexto. */
 export function entriesFor(ctx: HelpContext): HelpEntry[] {
-  return HELP_ENTRIES.filter((e) => (e.kind === "libspice" || e.kind === "cm" ? ctx.m4 : ctx.spice || ctx.m4));
+  return HELP_ENTRIES.filter((e) => {
+    if (e.kind === "libspice" || e.kind === "cm") return ctx.m4;
+    // numa fonte m4 `resistor`, `diode`… são os do Circuit_macros
+    if (e.kind === "element") return ctx.spice && !ctx.m4;
+    return ctx.spice || ctx.m4;
+  });
 }
 
 /** A entrada de uma palavra do documento, ou `null`. Macros do m4 e
@@ -863,6 +1344,10 @@ export function helpFor(word: string, ctx: HelpContext): HelpEntry | null {
   if (word.startsWith(".")) return cards.get(CARD_ALIAS[lower] ?? lower) ?? null;
   const sub = subckt.get(word);
   if (sub) return sub;
+  if (ctx.spice && !ctx.m4) {
+    const element = elements.get(word);
+    if (element) return element;
+  }
   const fnHit = ctx.inExpr === false && !RANDOM.has(word) ? undefined : functions.get(word);
   const wave = waves.get(word.toUpperCase());
   // `sin`/`exp` em minúsculas são as funções (ou, fora de expressão, do pic)

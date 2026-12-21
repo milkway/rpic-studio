@@ -704,8 +704,8 @@ test("terminais: figura pino a pino sonda a rede no pino; corpo abre o slider (#
   await expect(page.getByTestId("sim-slider")).toHaveAttribute("data-refdes", "R1");
 });
 
-// Os cinco exemplos `simulate` do menu: cada um abre na aba Simular e roda.
-for (const name of [/RC.*\(simul/i, /RLC.*simul/i, /(rectifier|retificador).*simul/i, /BJT.*simul/i, /CMOS.*simul/i]) {
+// Seis exemplos `simulate` do menu: cada um abre na aba Simular e roda.
+for (const name of [/RC.*\(simul/i, /RLC.*simul/i, /(rectifier|retificador).*simul/i, /BJT.*simul/i, /CMOS.*simul/i, /(B card|Cartão B).*simul/i]) {
   test(`exemplo do menu ${name} abre na aba Simular e simula`, async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => localStorage.clear());
