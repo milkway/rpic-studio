@@ -24,13 +24,11 @@ export function NetlistDialog({ open, onOpenChange, onDrawn }: NetlistDialogProp
   const [layout, setLayout] = useState<DrawLayout>("auto");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
-  const [note, setNote] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
 
   const draw = async () => {
     setBusy(true);
     setProblem(null);
-    setNote(null);
     const out = await drawDeck(deck, layout);
     setBusy(false);
     if (!out.ok) {
@@ -38,11 +36,6 @@ export function NetlistDialog({ open, onOpenChange, onDrawn }: NetlistDialogProp
         message: out.kind === "draw" ? t("netlist.cannot") : out.message,
         cards: out.cards,
       });
-      return;
-    }
-    if (out.drawn.subckts !== null) {
-      // a figura lê as definições de um arquivo à parte, que o studio não tem
-      setNote(t("netlist.subckts"));
       return;
     }
     onDrawn(out.drawn.pic);
@@ -113,11 +106,6 @@ export function NetlistDialog({ open, onOpenChange, onDrawn }: NetlistDialogProp
               </ul>
             ) : null}
           </div>
-        ) : null}
-        {note ? (
-          <p role="alert" data-testid="netlist-note" className="mt-3 text-sm text-(--color-text-body)">
-            {note}
-          </p>
         ) : null}
         <DialogFooter>
           <DialogClose asChild>

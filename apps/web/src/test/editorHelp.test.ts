@@ -37,8 +37,9 @@ describe("catálogo", () => {
   });
 
   it("toda macro pública do prelúdio do dune tem entrada, e nenhuma a mais", () => {
-    const defined = [...prelude.matchAll(/^define ([a-z][a-z0-9]*) /gm)].map((m) => m[1]).sort();
+    const defined = [...prelude.matchAll(/^define ([a-z][a-z0-9_]*) /gm)].map((m) => m[1]).sort();
     expect(defined).toContain("nmos3");
+    expect(defined).toContain("npn_m");
     expect(ELEMENT_ENTRIES.map((e) => e.name).sort()).toEqual(defined);
     for (const e of ELEMENT_ENTRIES) expect(e.signature.includes(`${e.name}(`), e.name).toBe(true);
   });
