@@ -43,3 +43,26 @@ test("um cartão que a figura não leva é apontado pela linha", async ({ page }
   // o diálogo continua aberto, com a netlist
   await expect(page.getByTestId("netlist-text")).toHaveValue(/U1 a 0/);
 });
+
+test("uma netlist com subcircuito leva a definição na própria figura", async ({ page }) => {
+  const deck = `divider in a subcircuit
+V1 in 0 DC 10
+X1 in out half
+RL out 0 10k
+.subckt half a b
+R1 a b 1k
+R2 b 0 1k
+.ends
+.op
+.end
+`;
+  await page.getByTestId("netlist-button").click();
+  await page.getByTestId("netlist-text").fill(deck);
+  await page.getByTestId("netlist-draw").click();
+
+  await expect(page.getByTestId("netlist-text")).toBeHidden({ timeout: 30_000 });
+  const code = page.locator('[data-testid="code-pane"] .cm-content');
+  await expect(code).toContainText(".subckt half a b");
+  await expect(code).toContainText(". R1 a b 1k");
+  await expect(code).toContainText(".ends");
+});

@@ -374,8 +374,6 @@ const en = {
   "netlist.drawing": "Drawing…",
   "netlist.cannot": "A figure cannot carry these cards:",
   "netlist.line": "line {line}",
-  "netlist.subckts":
-    "This netlist defines subcircuits. The figure reads them from a file beside it, which the studio does not have yet: draw it with `dune draw` on the command line.",
   "netlist.done": "Netlist drawn",
   "editor.examples": "Examples",
   "editor.loadExample": "Load example",
@@ -883,8 +881,6 @@ const pt: Record<MessageKey, string> = {
   "netlist.drawing": "Desenhando…",
   "netlist.cannot": "A figura não leva estes cartões:",
   "netlist.line": "linha {line}",
-  "netlist.subckts":
-    "Esta netlist define subcircuitos. A figura os lê de um arquivo ao lado, que o studio ainda não tem: desenhe com `dune draw` na linha de comando.",
   "netlist.done": "Netlist desenhada",
   "editor.examples": "Exemplos",
   "editor.loadExample": "Carregar exemplo",
