@@ -341,12 +341,28 @@ const ELEMENTS: HelpEntry[] = [
     "Q1: npn4((2,1), QMOD)",
   ),
   centred(
+    "npn4_m",
+    "Q",
+    "Q1.C, Q1.B, Q1.E, Q1.S",
+    "An NPN transistor with a substrate pin, mirrored: base at the right, substrate and text at the left.",
+    "Um transistor NPN com pino de substrato, espelhado: base à direita, substrato e texto à esquerda.",
+    "Q2: npn4_m((2,1), QMOD)",
+  ),
+  centred(
     "pnp4",
     "Q",
     "Q1.C, Q1.B, Q1.E, Q1.S",
     "A PNP transistor with its substrate as a fourth pin.",
     "Um transistor PNP com o substrato como quarto pino.",
     "Q1: pnp4((2,1), QMOD)",
+  ),
+  centred(
+    "pnp4_m",
+    "Q",
+    "Q1.C, Q1.B, Q1.E, Q1.S",
+    "A PNP transistor with a substrate pin, mirrored: base at the right, substrate and text at the left.",
+    "Um transistor PNP com pino de substrato, espelhado: base à direita, substrato e texto à esquerda.",
+    "Q2: pnp4_m((2,1), QMOD)",
   ),
   centred(
     "nmos",
@@ -389,12 +405,28 @@ const ELEMENTS: HelpEntry[] = [
     "M1: nmos4((2,1), NMOD W=4u L=1u)",
   ),
   centred(
+    "nmos4_m",
+    "M",
+    "M1.D, M1.G, M1.S, M1.B",
+    "An NMOS transistor with the body as a pin of its own, mirrored: gate at the right, body at the left.",
+    "Um transistor NMOS com o corpo como pino próprio, espelhado: porta à direita, corpo à esquerda.",
+    "M2: nmos4_m((2,1), NMOD W=4u L=1u)",
+  ),
+  centred(
     "pmos4",
     "M",
     "M1.D, M1.G, M1.S, M1.B",
     "A PMOS transistor with the body as a pin of its own, at the right.",
     "Um transistor PMOS com o corpo como pino próprio, à direita.",
     "M1: pmos4((2,2), PMOD W=8u L=1u)",
+  ),
+  centred(
+    "pmos4_m",
+    "M",
+    "M1.D, M1.G, M1.S, M1.B",
+    "A PMOS transistor with the body as a pin of its own, mirrored: gate at the right, body at the left.",
+    "Um transistor PMOS com o corpo como pino próprio, espelhado: porta à direita, corpo à esquerda.",
+    "M2: pmos4_m((2,2), PMOD W=8u L=1u)",
   ),
   centred(
     "nmos3",
@@ -405,12 +437,28 @@ const ELEMENTS: HelpEntry[] = [
     "M1: nmos3((2,1), PWR)",
   ),
   centred(
+    "nmos3_m",
+    "M",
+    "M1.D, M1.G, M1.S",
+    "An N-channel MOSFET of three nodes, mirrored: gate at the right, text at the left.",
+    "Um MOSFET de canal N de três nós, espelhado: porta à direita, texto à esquerda.",
+    "M2: nmos3_m((2,1), PWR)",
+  ),
+  centred(
     "pmos3",
     "M",
     "M1.D, M1.G, M1.S",
     "A P-channel MOSFET of three nodes, with no body pin: the power device of a vdmos model.",
     "Um MOSFET de canal P de três nós, sem pino de corpo: o dispositivo de potência de um modelo vdmos.",
     "M1: pmos3((2,2), PWR)",
+  ),
+  centred(
+    "pmos3_m",
+    "M",
+    "M1.D, M1.G, M1.S",
+    "A P-channel MOSFET of three nodes, mirrored: gate at the right, text at the left.",
+    "Um MOSFET de canal P de três nós, espelhado: porta à direita, texto à esquerda.",
+    "M2: pmos3_m((2,2), PWR)",
   ),
   centred(
     "njfet",
@@ -421,12 +469,28 @@ const ELEMENTS: HelpEntry[] = [
     "J1: njfet((2,1), JMOD)",
   ),
   centred(
+    "njfet_m",
+    "J",
+    "J1.D, J1.G, J1.S",
+    "An N-channel JFET mirrored: gate at the right, text at the left.",
+    "Um JFET de canal N espelhado: porta à direita, texto à esquerda.",
+    "J2: njfet_m((2,1), JMOD)",
+  ),
+  centred(
     "pjfet",
     "J",
     "J1.D, J1.G, J1.S",
     "A P-channel JFET: gate at the left, drain up.",
     "Um JFET de canal P: porta à esquerda, dreno para cima.",
     "J1: pjfet((2,1), JMOD)",
+  ),
+  centred(
+    "pjfet_m",
+    "J",
+    "J1.D, J1.G, J1.S",
+    "A P-channel JFET mirrored: gate at the right, text at the left.",
+    "Um JFET de canal P espelhado: porta à direita, texto à esquerda.",
+    "J2: pjfet_m((2,1), JMOD)",
   ),
   centred(
     "nmes",
@@ -515,29 +579,27 @@ const ELEMENTS: HelpEntry[] = [
   {
     name: "tline",
     kind: "element",
-    signature: "T1: tline(P1, N1, P2, N2, value)",
+    signature: "T1: tline(P1, P2, value)",
     text: {
-      en: "A lossless transmission line between two ports. The pins are T1.P1, T1.N1, T1.P2 and T1.N2.",
-      pt: "Uma linha de transmissão sem perdas entre duas portas. Os pinos são T1.P1, T1.N1, T1.P2 e T1.N2.",
+      en: "A lossless transmission line from P1 to P2. The return of each port leaves the shell near its end: the pins are T1.P1, T1.N1, T1.P2 and T1.N2.",
+      pt: "Uma linha de transmissão sem perdas de P1 a P2. O retorno de cada porta sai da blindagem perto da sua ponta: os pinos são T1.P1, T1.N1, T1.P2 e T1.N2.",
     },
     args: [
-      ["P1, N1", { en: "the + and − of port 1", pt: "o + e o − da porta 1" }],
-      ["P2, N2", { en: "the + and − of port 2", pt: "o + e o − da porta 2" }],
+      ["P1, P2", { en: "the two ends of the signal conductor", pt: "as duas pontas do condutor de sinal" }],
       ["value", { en: "Z0=50 TD=1n", pt: "Z0=50 TD=1n" }],
     ],
-    example: "T1: tline(A, (A.x,0), B, (B.x,0), Z0=50 TD=1n)",
+    example: "T1: tline(A, B, Z0=50 TD=1n)",
   },
   {
     name: "ltraline",
     kind: "element",
-    signature: "O1: ltraline(P1, N1, P2, N2, model)",
+    signature: "O1: ltraline(P1, P2, model)",
     text: {
-      en: "A lossy transmission line between two ports (an O card; named Y1, a Y card). The pins are as in tline.",
-      pt: "Uma linha de transmissão com perdas entre duas portas (cartão O; com o nome Y1, cartão Y). Os pinos são os de tline.",
+      en: "A lossy transmission line from P1 to P2 (an O card; named Y1, a Y card). The pins are as in tline.",
+      pt: "Uma linha de transmissão com perdas de P1 a P2 (cartão O; com o nome Y1, cartão Y). Os pinos são os de tline.",
     },
     args: [
-      ["P1, N1", { en: "the + and − of port 1", pt: "o + e o − da porta 1" }],
-      ["P2, N2", { en: "the + and − of port 2", pt: "o + e o − da porta 2" }],
+      ["P1, P2", { en: "the two ends of the signal conductor", pt: "as duas pontas do condutor de sinal" }],
       [
         "model",
         {
@@ -546,7 +608,42 @@ const ELEMENTS: HelpEntry[] = [
         },
       ],
     ],
-    example: "O1: ltraline(A, (A.x,0), B, (B.x,0), LMOD)",
+    example: "O1: ltraline(A, B, LMOD)",
+  },
+  {
+    name: "urc",
+    kind: "element",
+    signature: "U1: urc(P1, P2, model)",
+    text: {
+      en: "A uniform distributed RC line from P1 to P2. The pins are U1.P1, U1.P2 and U1.N1, the node its capacitance goes to.",
+      pt: "Uma linha RC distribuída uniforme de P1 a P2. Os pinos são U1.P1, U1.P2 e U1.N1, o nó a que vai a capacitância.",
+    },
+    args: [
+      ["P1, P2", { en: "the two ends of the resistive strip", pt: "as duas pontas da tira resistiva" }],
+      [
+        "model",
+        {
+          en: "the name of a .model card (urc) and the length, L=1m",
+          pt: "o nome de um cartão .model (urc) e o comprimento, L=1m",
+        },
+      ],
+    ],
+    example: "U1: urc(A, B, UMOD L=1m)",
+  },
+  {
+    name: "cpline",
+    kind: "element",
+    signature: "P1: cpline(P1, P2, model, n)",
+    text: {
+      en: "Coupled lines over a common reference. The first conductor runs from P1 to P2, the others beside it; the dashed line is the reference. The pins are P1.I1 … In, P1.Ri, P1.O1 … On and P1.Ro.",
+      pt: "Linhas acopladas sobre uma referência comum. O primeiro condutor vai de P1 a P2, os outros ao lado; a linha tracejada é a referência. Os pinos são P1.I1 … In, P1.Ri, P1.O1 … On e P1.Ro.",
+    },
+    args: [
+      ["P1, P2", { en: "the two ends of the first conductor", pt: "as duas pontas do primeiro condutor" }],
+      ["model", { en: "the name of a .model card (cpl)", pt: "o nome de um cartão .model (cpl)" }],
+      ["n", { en: "how many conductors, 1 to 4 (2 when left out)", pt: "quantos condutores, de 1 a 4 (2 se omitido)" }],
+    ],
+    example: "P1: cpline(A, B, PMOD, 2)",
   },
   {
     name: "ground",
